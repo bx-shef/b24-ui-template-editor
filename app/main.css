@@ -59,8 +59,8 @@
 }
 
 .document {
-  max-width: 55rem;
-  margin: clamp(2rem, 7vw, 6rem) auto;
+  max-width: 76rem;
+  margin: 2rem auto;
   padding: 0 1.25rem;
   color: var(--ink);
 }
@@ -79,7 +79,7 @@
 }
 .document [contenteditable] {
   min-height: 22rem;
-  padding: 1rem 0;
+  padding: clamp(1rem, 4vw, 3rem);
   line-height: 1.65;
 }
 .document [contenteditable] h2 {
