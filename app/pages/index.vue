@@ -6,6 +6,7 @@ const initialNote =
 const draft = ref(initialNote)
 const ready = ref(false)
 const url = ref('')
+const linkOpen = ref(false)
 const notice = ref('')
 const key = 'b24-editor-deal-note-v1'
 
@@ -45,26 +46,46 @@ watch(draft, (value) => {
         placeholder="Начните заметку"
       >
         <div class="flex flex-wrap items-center gap-2">
-          <B24Button
-            label="Полужирный"
-            :aria-pressed="editor.isActive('bold')"
-            @click="editor.chain().focus().toggleBold().run()"
+          <B24EditorToolbar
+            :editor="editor"
+            :items="[
+              { kind: 'mark', mark: 'bold', label: 'Полужирный', ariaLabel: 'Полужирный' },
+              { kind: 'mark', mark: 'italic', label: 'Курсив', ariaLabel: 'Курсив' }
+            ]"
           />
-          <B24Button
-            label="Курсив"
-            :aria-pressed="editor.isActive('italic')"
-            @click="editor.chain().focus().toggleItalic().run()"
-          />
-          <label>Адрес ссылки <B24Input v-model="url" type="url" /></label>
-          <B24Button
-            label="Применить ссылку"
-            :disabled="!/^https?:\/\/[^\s]+$/i.test(url)"
-            @click="editor.chain().focus().extendMarkRange('link').setLink({ href: url }).run()"
-          />
-          <B24Button
-            label="Убрать ссылку"
-            @click="editor.chain().focus().extendMarkRange('link').unsetLink().run()"
-          />
+          <B24Popover
+            v-model:open="linkOpen"
+            @update:open="
+              (open) => {
+                if (open) url = editor.getAttributes('link').href || ''
+              }
+            "
+          >
+            <B24Button label="Ссылка" />
+            <template #content
+              ><div class="grid gap-2 p-3">
+                <label>Адрес ссылки <B24Input v-model="url" type="url" /></label>
+                <B24Button
+                  label="Применить ссылку"
+                  :disabled="!/^https?:\/\/[^\s]+$/i.test(url)"
+                  @click="
+                    () => {
+                      editor.chain().focus().extendMarkRange('link').setLink({ href: url }).run()
+                      linkOpen = false
+                    }
+                  "
+                />
+                <B24Button
+                  label="Убрать ссылку"
+                  @click="
+                    () => {
+                      editor.chain().focus().extendMarkRange('link').unsetLink().run()
+                      linkOpen = false
+                    }
+                  "
+                /></div
+            ></template>
+          </B24Popover>
         </div>
       </B24Editor>
     </B24Card>
