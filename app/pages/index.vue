@@ -45,12 +45,19 @@ watch(draft, (value) => {
         content-type="html"
         placeholder="Начните заметку"
       >
+        <B24EditorDragHandle :editor="editor" aria-label="Переместить блок" />
         <div class="flex flex-wrap items-center gap-2">
           <B24EditorToolbar
             :editor="editor"
+            class="max-w-full flex-wrap"
             :items="[
               { kind: 'mark', mark: 'bold', label: 'Полужирный', ariaLabel: 'Полужирный' },
-              { kind: 'mark', mark: 'italic', label: 'Курсив', ariaLabel: 'Курсив' }
+              { kind: 'mark', mark: 'italic', label: 'Курсив' },
+              { kind: 'heading', level: 2, label: 'Заголовок' },
+              { kind: 'bulletList', label: 'Список' },
+              { kind: 'blockquote', label: 'Цитата' },
+              { kind: 'undo', label: 'Отменить' },
+              { kind: 'redo', label: 'Вернуть' }
             ]"
           />
           <B24Popover
@@ -66,6 +73,7 @@ watch(draft, (value) => {
               ><div class="grid gap-2 p-3">
                 <label>Адрес ссылки <B24Input v-model="url" type="url" /></label>
                 <B24Button
+                  color="air-primary"
                   label="Применить ссылку"
                   :disabled="!/^https?:\/\/[^\s]+$/i.test(url)"
                   @click="
