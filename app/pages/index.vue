@@ -8,6 +8,10 @@ const ready = ref(false)
 const url = ref('')
 const linkOpen = ref(false)
 const notice = ref('')
+let reportedSave = false
+function reportCommand() {
+  document.dispatchEvent(new CustomEvent('template-action', { detail: { name: 'editor_command' } }))
+}
 const key = 'b24-editor-deal-note-v1'
 
 onMounted(() => {
@@ -23,6 +27,10 @@ watch(draft, (value) => {
   if (!ready.value) return
   try {
     localStorage.setItem(key, value)
+    if (!reportedSave) {
+      reportedSave = true
+      document.dispatchEvent(new CustomEvent('template-action', { detail: { name: 'draft_saved' } }))
+    }
     notice.value = 'Черновик сохранён.'
   } catch {
     notice.value = 'Не удалось сохранить черновик.'
@@ -33,7 +41,7 @@ watch(draft, (value) => {
 <template>
   <main class="document">
     <h1 class="text-3xl font-bold">Протокол встречи с доверителем</h1>
-    <p class="document-intro">
+    <p class="document-intro hidden sm:block">
       Введите / для выбора блока или @ для упоминания коллеги. Черновик сохраняется в этом браузере.
     </p>
 
@@ -68,10 +76,12 @@ watch(draft, (value) => {
         ]"
       />
       <B24EditorDragHandle :editor="editor" aria-label="Переместить блок" />
-      <div class="sticky top-0 z-10 flex flex-wrap items-center gap-2 border-y bg-(--paper) px-2 py-2">
+      <div
+        class="editor-tools sticky top-0 z-10 flex items-center gap-2 border-y bg-(--paper) px-2 py-2"
+      >
         <B24EditorToolbar
           :editor="editor"
-          class="max-w-full flex-wrap"
+          class="hidden sm:flex max-w-full flex-wrap"
           :b24ui="{ group: 'flex-wrap' }"
           :items="[
             { kind: 'mark', mark: 'bold', label: 'Полужирный', ariaLabel: 'Полужирный' },
@@ -83,6 +93,27 @@ watch(draft, (value) => {
             { kind: 'redo', label: 'Вернуть' }
           ]"
         />
+        <div class="flex items-center gap-2 sm:hidden">
+          <B24EditorToolbar
+            :editor="editor"
+            :items="[
+              { kind: 'mark', mark: 'bold', label: 'Полужирный', ariaLabel: 'Полужирный' },
+              { kind: 'mark', mark: 'italic', label: 'Курсив', ariaLabel: 'Курсив' }
+            ]"
+          />
+          <B24Popover
+            ><B24Button label="Ещё" /><template #content
+              ><B24EditorToolbar
+                :editor="editor"
+                :items="[
+                  { kind: 'heading', level: 2, label: 'Заголовок' },
+                  { kind: 'bulletList', label: 'Список' },
+                  { kind: 'blockquote', label: 'Цитата' },
+                  { kind: 'undo', label: 'Отменить' },
+                  { kind: 'redo', label: 'Вернуть' }
+                ]" /></template
+          ></B24Popover>
+        </div>
         <B24Popover
           v-model:open="linkOpen"
           @update:open="
@@ -101,6 +132,7 @@ watch(draft, (value) => {
                 :disabled="!/^https?:\/\/[^\s]+$/i.test(url)"
                 @click="
                   () => {
+                    reportCommand()
                     editor.chain().focus().extendMarkRange('link').setLink({ href: url }).run()
                     linkOpen = false
                   }
