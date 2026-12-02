@@ -42,6 +42,8 @@ docker run --rm -p 3000:3000 --env-file editor.env \
   ghcr.io/bx-shef/b24-ui-template-editor:staging
 ```
 
+Общая квота загрузок по умолчанию — 100 МиБ и 1024 файла на том. Измените `EDITOR_IMAGE_QUOTA_BYTES` и `EDITOR_IMAGE_MAX_FILES` в `editor.env`, затем пересоздайте контейнер. В квоту входят изображения, сохранённые предыдущими версиями. При заполнении сервер возвращает HTTP 507 для новых загрузок. Ранее загруженные файлы продолжают открываться.
+
 ### Совместные документы
 
 Редактор использует тот же Yjs и YPartyKitProvider, что и upstream. Подключите собственный хост PartyKit через `NUXT_PUBLIC_PARTYKIT_HOST`, например `editor-rooms.example.org`. Приложенный обработчик `partykit/server.js` сохраняет документы в хранилище комнаты. Локальный процесс можно запустить командой `npx partykit dev`, а затем задать `NUXT_PUBLIC_PARTYKIT_HOST=localhost:1999` в окружении Nuxt. Для публикации комнаты в своём аккаунте PartyKit используется `npx partykit deploy`. Для HTTPS-сайта хост комнаты должен поддерживать WSS.

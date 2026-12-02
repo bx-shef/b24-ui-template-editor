@@ -1,8 +1,6 @@
-import { randomUUID } from 'node:crypto'
-import { mkdir, writeFile } from 'node:fs/promises'
-import { join } from 'node:path'
 import { createError, defineEventHandler } from 'nuxt/server'
-import { imageDirectory, imageFormats } from '../utils/images'
+import { saveImage } from '../utils/saveImage'
+import { imageFormats } from '../utils/images'
 
 export default defineEventHandler(async event => {
   const reader = event.req.body?.getReader()
@@ -26,8 +24,6 @@ export default defineEventHandler(async event => {
   const bytes = Buffer.concat(chunks)
   const format = imageFormats.find(format => format.matches(bytes))
   if (!format) throw createError({ status: 415, message: 'Поддерживаются PNG, JPEG, GIF и WebP' })
-  const id = randomUUID() + '.' + format.extension
-  await mkdir(imageDirectory(), { recursive: true })
-  await writeFile(join(imageDirectory(), id), bytes, { flag: 'wx' })
+  const id = saveImage(bytes, format.extension)
   return { url: '/images/' + id }
 })
