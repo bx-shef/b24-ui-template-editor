@@ -104,3 +104,29 @@
     padding: 0.75rem;
   }
 }
+
+.document [contenteditable] img {
+  max-width: 100%;
+  height: auto;
+}
+.document [contenteditable] img.ProseMirror-selectednode {
+  outline: 2px solid var(--ui-color-accent-main-primary);
+}
+.document [contenteditable] table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+.document [contenteditable] :is(td, th) {
+  border: 1px solid var(--line);
+  padding: 0.25rem 0.5rem;
+  overflow-wrap: anywhere;
+}
+.document [contenteditable] [data-type='taskList'] {
+  list-style: none;
+  padding-left: 0.5rem;
+}
+.document [contenteditable] [data-type='taskItem'] {
+  display: flex;
+  gap: 0.5rem;
+}
