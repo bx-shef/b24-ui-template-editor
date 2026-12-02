@@ -1,0 +1,5 @@
+{
+  "name": "b24-editor-rooms",
+  "main": "partykit/server.js",
+  "compatibilityDate": "2026-06-30"
+}

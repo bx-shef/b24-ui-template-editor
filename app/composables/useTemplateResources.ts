@@ -1,8 +1,7 @@
-<script setup lang="ts">
 import { computed } from 'vue'
 import { analyticsEnabled, build, hasAnalytics, toggleAnalytics } from '../utils/templateRuntime'
 
-const items = computed(() => [
+export const templateResources = computed(() => [
   {
     label: 'Все шаблоны',
     to: 'https://b24-ui.bx-shef.by/templates/',
@@ -32,9 +31,3 @@ const items = computed(() => [
       ]
     : [])
 ])
-</script>
-<template>
-  <B24DropdownMenu :items="items">
-    <B24Button label="О шаблоне" size="sm" color="air-tertiary-no-accent" use-dropdown />
-  </B24DropdownMenu>
-</template>

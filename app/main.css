@@ -1,132 +1,46 @@
-@import 'tailwindcss';
-@import '@bxshefby/b24ui-nuxt';
+@import "tailwindcss" theme(static);
+@import "@bxshefby/b24ui-nuxt";
 
-@layer base {
-  :root {
-    --brand: #724a46;
-    --paper: #faf9f6;
-    --ink: #212825;
-    --quiet: #52615c;
-    --line: #d3dad5;
-    --panel: #fff;
-  }
-  .dark {
-    --brand: #a4d9bd;
-    --paper: #18201e;
-    --ink: #eff6ef;
-    --quiet: #bccbc2;
-    --line: #46564c;
-    --panel: #26312b;
-  }
-  body {
-    background: var(--paper);
-    color: var(--ink);
-  }
-  a:focus-visible,
-  button:focus-visible {
-    outline-offset: 3px;
-  }
-}
-.brandbar,
-.sitefoot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  flex-wrap: wrap;
-  padding: 1rem max(5vw, 1rem);
-  color: var(--quiet);
-}
-.brandbar {
-  border-bottom: 1px solid var(--line);
-  background: var(--panel);
-}
-.brandname {
-  color: var(--brand);
-  font-size: 1.45rem;
-  font-weight: 750;
-  letter-spacing: -0.035em;
-}
-.sitefoot {
-  margin-top: 3rem;
-  border-top: 1px solid var(--line);
-  font-size: 0.9rem;
-}
-.sitefoot a,
-.brandbar a:last-child {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+@theme {
+  --font-sans: 'Public Sans', sans-serif;
 }
 
-.document {
-  max-width: 76rem;
-  margin: 2rem auto;
-  padding: 0 1.25rem;
-  color: var(--ink);
-}
-.document h1 {
-  font-size: clamp(2.3rem, 5vw, 3.7rem);
-  line-height: 1.07;
-  letter-spacing: -0.04em;
-  font-weight: 720;
-}
-.document-intro {
-  max-width: 55ch;
-  color: var(--quiet);
-  font-size: 1.2rem;
-  line-height: 1.6;
-  margin: 1rem 0 2rem;
-}
-.document [contenteditable] {
-  min-height: 22rem;
-  padding: clamp(1rem, 4vw, 3rem);
-  line-height: 1.65;
-}
-.document [contenteditable] h2 {
-  font-size: 1.5rem;
-  font-weight: 700;
-  margin: 1.25rem 0 0.5rem;
+:root {
+  --ui-bg: white;
 }
 
-@media (max-width: 639px) {
-  .document {
-    margin: 0.75rem auto;
-    padding-inline: 0.75rem;
-  }
-  .document h1 {
-    font-size: 1.5rem;
-    margin-bottom: 0.5rem;
-  }
-  .brandbar {
-    padding: 0.5rem 0.75rem;
-  }
-  .document [contenteditable] {
-    padding: 0.75rem;
-  }
+.dark {
+  --ui-bg: black;
 }
 
-.document [contenteditable] img {
-  max-width: 100%;
-  height: auto;
+html.dark .tiptap .shiki,
+html.dark .tiptap .shiki span {
+  color: var(--shiki-dark) !important;
+  background-color: var(--ui-bg-muted) !important;
 }
-.document [contenteditable] img.ProseMirror-selectednode {
-  outline: 2px solid var(--ui-color-accent-main-primary);
+
+/* Collaboration carets */
+.collaboration-carets__caret {
+  border-left: 1px solid #0d0d0d;
+  border-right: 1px solid #0d0d0d;
+  margin-left: -1px;
+  margin-right: -1px;
+  pointer-events: none;
+  position: relative;
+  word-break: normal;
 }
-.document [contenteditable] table {
-  width: 100%;
-  table-layout: fixed;
-  border-collapse: collapse;
-}
-.document [contenteditable] :is(td, th) {
-  border: 1px solid var(--line);
-  padding: 0.25rem 0.5rem;
-  overflow-wrap: anywhere;
-}
-.document [contenteditable] [data-type='taskList'] {
-  list-style: none;
-  padding-left: 0.5rem;
-}
-.document [contenteditable] [data-type='taskItem'] {
-  display: flex;
-  gap: 0.5rem;
+
+.collaboration-carets__label {
+  border-radius: 3px 3px 3px 0;
+  color: #0d0d0d;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 600;
+  left: -1px;
+  line-height: normal;
+  padding: 0.1rem 0.3rem;
+  position: absolute;
+  top: -1.4em;
+  user-select: none;
+  white-space: nowrap;
 }
