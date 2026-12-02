@@ -56,9 +56,13 @@ onMounted(() => {
   window.addEventListener('storage', receiveDraft)
   ready.value = true
 })
-onBeforeUnmount(() => window.removeEventListener('storage', receiveDraft))
+onBeforeUnmount(() => {
+  window.removeEventListener('storage', receiveDraft)
+  closeDeviceDialog()
+})
 watch(key, () => {
   proposal.value = undefined
+  closeDeviceDialog()
   uploadTarget.value = undefined
   if (ready.value) loadDraft()
 })
@@ -103,7 +107,7 @@ function target(editor: Editor): Target {
   const { from, to } = editor.state.selection
   return { editor, doc: editor.state.doc, from, to }
 }
-const proposal = shallowRef<Target & { text: string }>()
+const proposal = shallowRef<Target & { text: string; device?: boolean }>()
 function suggest(editor: Editor, action: TextAction) {
   const selection = target(editor)
   if (action !== 'continue' && selection.from === selection.to) {
@@ -121,7 +125,7 @@ function suggest(editor: Editor, action: TextAction) {
 }
 function applyProposal() {
   const selected = proposal.value
-  if (!selected) return
+  if (!selected?.text.trim()) return
   proposal.value = undefined
   if (selected.editor.state.doc !== selected.doc) {
     notice.value = 'Текст изменился. Запросите предложение заново.'
@@ -137,6 +141,9 @@ function applyProposal() {
     .run()
   reportCommand()
 }
+function updateDeviceProposal(text: string) {
+  if (proposal.value?.device) proposal.value = { ...proposal.value, text }
+}
 function proposalKeys(event: KeyboardEvent) {
   if (
     !proposal.value ||
@@ -149,6 +156,81 @@ function proposalKeys(event: KeyboardEvent) {
     applyProposal()
   } else if (event.key === 'Escape') {
     proposal.value = undefined
+  }
+}
+
+const deviceTarget = shallowRef<Target & { text: string }>()
+const deviceOpen = computed({
+  get: () => Boolean(deviceTarget.value),
+  set: (open) => {
+    if (!open) closeDeviceDialog()
+  }
+})
+const deviceBusy = ref(false)
+const deviceProgress = ref('')
+const deviceError = ref('')
+let deviceModule: typeof import('~/utils/editorDevice') | undefined
+let deviceJob: AbortController | undefined
+
+function openDeviceDialog(editor: Editor) {
+  const selection = target(editor)
+  const text = selection.doc.textBetween(selection.from, selection.to, '\n').trim()
+  if (!text) {
+    notice.value = 'Выделите текст для Qwen.'
+    return
+  }
+  if (text.length > 1200) {
+    notice.value = 'Выделите фрагмент длиной до 1200 символов.'
+    return
+  }
+  deviceProgress.value = ''
+  deviceError.value = ''
+  deviceTarget.value = { ...selection, text }
+}
+
+function closeDeviceDialog() {
+  deviceJob?.abort()
+  deviceJob = undefined
+  deviceBusy.value = false
+  deviceTarget.value = undefined
+  deviceModule?.releaseEditorModel()
+}
+
+async function generateProposal() {
+  const selection = deviceTarget.value
+  if (!selection || deviceBusy.value) return
+  if (selection.editor.state.doc !== selection.doc) {
+    deviceError.value = 'Текст изменился. Закройте окно и выделите фрагмент заново.'
+    return
+  }
+  const job = new AbortController()
+  deviceJob = job
+  deviceBusy.value = true
+  deviceError.value = ''
+  deviceProgress.value = 'Запускаем Qwen…'
+  try {
+    deviceModule ??= await import('~/utils/editorDevice')
+    job.signal.throwIfAborted()
+    const text = await deviceModule.generateEditorText(selection.text, job.signal, (progress) => {
+      if (deviceJob === job) deviceProgress.value = progress
+    })
+    if (deviceJob !== job) return
+    if (selection.editor.state.doc !== selection.doc) {
+      deviceError.value = 'Текст изменился. Закройте окно и выделите фрагмент заново.'
+      return
+    }
+    proposal.value = { ...selection, text, device: true }
+    deviceTarget.value = undefined
+  } catch (error) {
+    if (deviceJob === job)
+      deviceError.value =
+        error instanceof Error ? error.message : 'Не удалось подготовить предложение.'
+  } finally {
+    if (deviceJob === job) {
+      deviceJob = undefined
+      deviceBusy.value = false
+      deviceProgress.value = ''
+    }
   }
 }
 
@@ -246,6 +328,7 @@ function documentMenu(editor: Editor) {
       label: action.label,
       onSelect: () => suggest(editor, action.value)
     })),
+    [{ label: 'Переписать выделение с Qwen', onSelect: () => openDeviceDialog(editor) }],
     ...(editor.isActive('image')
       ? [
           [
@@ -464,9 +547,25 @@ function documentMenu(editor: Editor) {
         </B24DropdownMenu>
       </div>
       <B24Card v-if="proposal" class="mt-2" aria-label="Предложение редактора">
-        <p class="whitespace-pre-wrap" role="status">{{ proposal.text }}</p>
+        <B24FormField v-if="proposal.device" label="Предложение Qwen">
+          <B24Textarea
+            :model-value="proposal.text"
+            :rows="3"
+            class="w-full"
+            @update:model-value="updateDeviceProposal"
+          />
+        </B24FormField>
+        <p v-else class="whitespace-pre-wrap" role="status">{{ proposal.text }}</p>
+        <p v-if="proposal.device" class="mt-2 text-sm">
+          Проверьте смысл и факты перед применением.
+        </p>
         <div class="mt-2 flex flex-wrap gap-2">
-          <B24Button label="Применить предложение" color="air-primary" @click="applyProposal" />
+          <B24Button
+            label="Применить предложение"
+            color="air-primary"
+            :disabled="!proposal.text.trim()"
+            @click="applyProposal"
+          />
           <B24Button label="Отклонить" @click="proposal = undefined" />
         </div>
       </B24Card>
@@ -487,6 +586,30 @@ function documentMenu(editor: Editor) {
         />
         <p v-if="fileBusy" role="status">Подготовка изображения…</p>
         <p v-if="fileError" role="alert">{{ fileError }}</p>
+      </template>
+    </B24Modal>
+    <B24Modal
+      v-model:open="deviceOpen"
+      title="Qwen на устройстве"
+      description="Первый запуск скачает около 429 МБ с Hugging Face. Выделенный текст обрабатывается в этом браузере."
+    >
+      <template #body>
+        <form class="grid gap-3" @submit.prevent="generateProposal">
+          <p v-if="deviceProgress" role="status">{{ deviceProgress }}</p>
+          <p v-if="deviceError" role="alert">{{ deviceError }}</p>
+          <div class="flex flex-wrap gap-2">
+            <B24Button
+              type="submit"
+              label="Запустить Qwen"
+              color="air-primary"
+              :disabled="deviceBusy"
+            />
+            <B24Button
+              :label="deviceBusy ? 'Отменить запуск' : 'Закрыть'"
+              @click="closeDeviceDialog"
+            />
+          </div>
+        </form>
       </template>
     </B24Modal>
     <B24Modal v-model:open="roomOpen" title="Комната редактора">
