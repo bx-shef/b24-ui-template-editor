@@ -1,7 +1,4 @@
 <script setup lang="ts">
-import CheckMIcon from '@bitrix24/b24icons-vue/outline/CheckMIcon'
-import LinkIcon from '@bitrix24/b24icons-vue/outline/LinkIcon'
-import TrashcanIcon from '@bitrix24/b24icons-vue/outline/TrashcanIcon'
 import type { Editor } from '@tiptap/vue-3'
 
 const props = defineProps<{
@@ -102,7 +99,7 @@ function handleKeyDown(event: KeyboardEvent) {
   >
     <B24Tooltip text="Ссылка">
       <B24Button
-        :icon="LinkIcon"
+        icon="i-bx24-outline-link"
         color="air-tertiary-no-accent"
         active-color="air-primary"
 
@@ -125,7 +122,7 @@ function handleKeyDown(event: KeyboardEvent) {
       >
         <div class="flex items-center mr-0.5">
           <B24Button
-            :icon="CheckMIcon"
+            icon="i-bx24-outline-check-m"
 
             size="sm"
             :disabled="!url && !active"
@@ -139,7 +136,7 @@ function handleKeyDown(event: KeyboardEvent) {
           />
 
           <B24Button
-            :icon="LinkIcon"
+            icon="i-bx24-outline-link"
             color="air-tertiary-no-accent"
 
             size="sm"
@@ -149,7 +146,7 @@ function handleKeyDown(event: KeyboardEvent) {
           />
 
           <B24Button
-            :icon="TrashcanIcon"
+            icon="i-bx24-outline-trashcan"
             color="air-tertiary-no-accent"
 
             size="sm"

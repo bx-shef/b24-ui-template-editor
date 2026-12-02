@@ -2,7 +2,8 @@ import * as Y from 'yjs'
 import YPartyKitProvider from 'y-partykit/provider'
 import Collaboration from '@tiptap/extension-collaboration'
 import CollaborationCaret from '@tiptap/extension-collaboration-caret'
-import type { Extensions } from '@tiptap/core'
+import { prosemirrorToYXmlFragment } from '@tiptap/y-tiptap'
+import type { Editor, Extensions } from '@tiptap/core'
 import { useThrottleFn } from '@vueuse/core'
 
 export interface CollaborationUser {
@@ -66,12 +67,34 @@ export function useEditorCollaboration(options: CollaborationOptions) {
       isConnected,
       connectedUsers,
       extensions,
+      initializeDocument: (_editor: Editor, _markdown: string) => {},
       updateUser: (_user: Partial<CollaborationUser>) => {}
     }
   }
 
   // Y.js document
   const ydoc = new Y.Doc()
+
+  // Every client uses the same Yjs update to seed a new room. If two profiles
+  // first open it together their identical operations merge into one document.
+  function initializeDocument(editor: Editor, markdown: string) {
+    const flags = ydoc.getMap('editor')
+    if (flags.has('initialized') || !editor.markdown) return
+    if (ydoc.getXmlFragment('default').length && editor.state.doc.textContent.trim()) {
+      flags.set('initialized', true)
+      return
+    }
+    const seed = new Y.Doc()
+    try {
+      seed.clientID = 1
+      const content = editor.schema.nodeFromJSON(editor.markdown.parse(markdown))
+      prosemirrorToYXmlFragment(content, seed.getXmlFragment('default'))
+      seed.getMap('editor').set('initialized', true)
+      Y.applyUpdate(ydoc, Y.encodeStateAsUpdate(seed))
+    } finally {
+      seed.destroy()
+    }
+  }
 
   // Provider instance
   let provider: YPartyKitProvider | null = null
@@ -110,8 +133,9 @@ export function useEditorCollaboration(options: CollaborationOptions) {
       })
     ]
 
-    // Mark as ready so editor can render
-    ready.value = true
+    // Wait for the first server state before deciding whether the room is new.
+    provider.on('sync', (synced: boolean) => { if (synced) ready.value = true })
+    if (provider.synced) ready.value = true
 
     provider.on('status', ({ status }: { status: string }) => {
       isConnected.value = status === 'connected'
@@ -139,6 +163,7 @@ export function useEditorCollaboration(options: CollaborationOptions) {
     isConnected,
     connectedUsers,
     extensions,
+    initializeDocument,
     updateUser
   }
 }

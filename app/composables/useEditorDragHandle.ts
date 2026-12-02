@@ -1,21 +1,3 @@
-import ArrowDownMIcon from '@bitrix24/b24icons-vue/outline/ArrowDownMIcon'
-import ArrowTopMIcon from '@bitrix24/b24icons-vue/outline/ArrowTopMIcon'
-import BulletedListIcon from '@bitrix24/b24icons-vue/outline/BulletedListIcon'
-import CheckListIcon from '@bitrix24/b24icons-vue/outline/CheckListIcon'
-import CopyIcon from '@bitrix24/b24icons-vue/outline/CopyIcon'
-import DeveloperResourcesIcon from '@bitrix24/b24icons-vue/outline/DeveloperResourcesIcon'
-import DownloadIcon from '@bitrix24/b24icons-vue/outline/DownloadIcon'
-import DuplicateIcon from '@bitrix24/b24icons-vue/outline/DuplicateIcon'
-import NumberedListIcon from '@bitrix24/b24icons-vue/outline/NumberedListIcon'
-import QuoteIcon from '@bitrix24/b24icons-vue/outline/QuoteIcon'
-import RepeatIcon from '@bitrix24/b24icons-vue/outline/RepeatIcon'
-import TextFormatBottomIcon from '@bitrix24/b24icons-vue/outline/TextFormatBottomIcon'
-import TextFormatTopIcon from '@bitrix24/b24icons-vue/outline/TextFormatTopIcon'
-import TextFormatTopLeftIcon from '@bitrix24/b24icons-vue/outline/TextFormatTopLeftIcon'
-import TextFormatTopRightIcon from '@bitrix24/b24icons-vue/outline/TextFormatTopRightIcon'
-import TextIcon from '@bitrix24/b24icons-vue/outline/TextIcon'
-import TrashcanIcon from '@bitrix24/b24icons-vue/outline/TrashcanIcon'
-import UndoIcon from '@bitrix24/b24icons-vue/outline/UndoIcon'
 import { upperFirst } from 'scule'
 import type { DropdownMenuItem, EditorCustomHandlers } from '@bxshefby/b24ui-nuxt'
 import type { Editor, JSONContent } from '@tiptap/vue-3'
@@ -33,24 +15,24 @@ export function useEditorDragHandle<T extends EditorCustomHandlers>(customHandle
     if (CONVERTIBLE_TYPES.includes(nodeType)) {
       return [{
         label: 'Преобразовать',
-        icon: RepeatIcon,
+        icon: 'i-bx24-outline-repeat',
         children: [
-          { kind: 'paragraph', label: 'Абзац', icon: TextIcon },
-          { kind: 'heading', level: 1, label: 'Заголовок 1', icon: TextFormatTopIcon },
-          { kind: 'heading', level: 2, label: 'Заголовок 2', icon: TextFormatTopLeftIcon },
-          { kind: 'heading', level: 3, label: 'Заголовок 3', icon: TextFormatTopRightIcon },
-          { kind: 'heading', level: 4, label: 'Заголовок 4', icon: TextFormatBottomIcon },
-          { kind: 'bulletList', label: 'Маркированный список', icon: BulletedListIcon },
-          { kind: 'orderedList', label: 'Нумерованный список', icon: NumberedListIcon },
-          { kind: 'taskList', label: 'Список задач', icon: CheckListIcon },
-          { kind: 'blockquote', label: 'Цитата', icon: QuoteIcon },
-          { kind: 'codeBlock', label: 'Блок кода', icon: DeveloperResourcesIcon }
+          { kind: 'paragraph', label: 'Абзац', icon: 'i-bx24-outline-text' },
+          { kind: 'heading', level: 1, label: 'Заголовок 1', icon: 'i-bx24-outline-text-format-top' },
+          { kind: 'heading', level: 2, label: 'Заголовок 2', icon: 'i-bx24-outline-text-format-top-left' },
+          { kind: 'heading', level: 3, label: 'Заголовок 3', icon: 'i-bx24-outline-text-format-top-right' },
+          { kind: 'heading', level: 4, label: 'Заголовок 4', icon: 'i-bx24-outline-text-format-bottom' },
+          { kind: 'bulletList', label: 'Маркированный список', icon: 'i-bx24-outline-bulleted-list' },
+          { kind: 'orderedList', label: 'Нумерованный список', icon: 'i-bx24-outline-numbered-list' },
+          { kind: 'taskList', label: 'Список задач', icon: 'i-bx24-outline-check-list' },
+          { kind: 'blockquote', label: 'Цитата', icon: 'i-bx24-outline-quote' },
+          { kind: 'codeBlock', label: 'Блок кода', icon: 'i-bx24-outline-developer-resources' }
         ]
       }, {
         kind: 'clearFormatting',
         pos,
         label: 'Сбросить форматирование',
-        icon: UndoIcon
+        icon: 'i-bx24-outline-undo'
       }]
     }
 
@@ -59,7 +41,7 @@ export function useEditorDragHandle<T extends EditorCustomHandlers>(customHandle
       const node = pos !== undefined ? editor.state.doc.nodeAt(pos) : null
       return [{
         label: 'Скачать изображение',
-        icon: DownloadIcon,
+        icon: 'i-bx24-outline-download',
         to: node?.attrs?.src,
         download: true
       }]
@@ -69,7 +51,7 @@ export function useEditorDragHandle<T extends EditorCustomHandlers>(customHandle
     if (nodeType === 'table') {
       return [{
         label: 'Очистить ячейки',
-        icon: TrashcanIcon,
+        icon: 'i-bx24-outline-trashcan',
         onSelect: () => {
           if (pos === undefined) return
           const tableNode = editor.state.doc.nodeAt(pos)
@@ -122,11 +104,11 @@ export function useEditorDragHandle<T extends EditorCustomHandlers>(customHandle
         kind: 'duplicate',
         pos: selectedNode.value?.pos,
         label: 'Дублировать',
-        icon: DuplicateIcon
+        icon: 'i-bx24-outline-duplicate'
       },
       {
         label: 'Скопировать',
-        icon: CopyIcon,
+        icon: 'i-bx24-outline-copy',
         onSelect: async () => {
           if (!selectedNode.value) return
 
@@ -142,20 +124,20 @@ export function useEditorDragHandle<T extends EditorCustomHandlers>(customHandle
         kind: 'moveUp',
         pos: selectedNode.value?.pos,
         label: 'Переместить выше',
-        icon: ArrowTopMIcon
+        icon: 'i-bx24-outline-arrow-top-m'
       },
       {
         kind: 'moveDown',
         pos: selectedNode.value?.pos,
         label: 'Переместить ниже',
-        icon: ArrowDownMIcon
+        icon: 'i-bx24-outline-arrow-down-m'
       }
     ], [
       {
         kind: 'delete',
         pos: selectedNode.value?.pos,
         label: 'Удалить',
-        icon: TrashcanIcon
+        icon: 'i-bx24-outline-trashcan'
       }
     ]], customHandlers) as DropdownMenuItem[][]
   }

@@ -16,8 +16,8 @@
   "dependencies": {
     "@ai-sdk/openai": "4.0.122",
     "@ai-sdk/vue": "4.0.179",
-    "@bitrix24/b24icons-vue": "2.0.8",
-    "@bxshefby/b24ui-nuxt": "2.18.0",
+    "@bxshefby/b24ui-nuxt": "2.19.0",
+    "@bxshefby/icons-json": "0.5.0",
     "@tiptap/core": "3.35.1",
     "@tiptap/extension-collaboration": "3.35.1",
     "@tiptap/extension-collaboration-caret": "3.35.1",
@@ -27,6 +27,7 @@
     "@tiptap/extension-table": "3.35.1",
     "@tiptap/pm": "3.35.1",
     "@tiptap/vue-3": "3.35.1",
+    "@tiptap/y-tiptap": "3.3.1",
     "@vueuse/core": "14.4.0",
     "ai": "7.0.179",
     "nuxt": "4.7.0",

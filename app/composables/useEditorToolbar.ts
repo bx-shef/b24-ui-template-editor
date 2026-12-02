@@ -1,33 +1,3 @@
-import ArrowDownSIcon from '@bitrix24/b24icons-vue/outline/ArrowDownSIcon'
-import ArrowLeftSIcon from '@bitrix24/b24icons-vue/outline/ArrowLeftSIcon'
-import ArrowRightSIcon from '@bitrix24/b24icons-vue/outline/ArrowRightSIcon'
-import ArrowTopSIcon from '@bitrix24/b24icons-vue/outline/ArrowTopSIcon'
-import BoldIcon from '@bitrix24/b24icons-vue/outline/BoldIcon'
-import BulletedListIcon from '@bitrix24/b24icons-vue/outline/BulletedListIcon'
-import CheckListIcon from '@bitrix24/b24icons-vue/outline/CheckListIcon'
-import ColumnsIcon from '@bitrix24/b24icons-vue/outline/ColumnsIcon'
-import CopilotIcon from '@bitrix24/b24icons-vue/outline/CopilotIcon'
-import DeveloperResourcesIcon from '@bitrix24/b24icons-vue/outline/DeveloperResourcesIcon'
-import DoubleCheckIcon from '@bitrix24/b24icons-vue/outline/DoubleCheckIcon'
-import DownloadIcon from '@bitrix24/b24icons-vue/outline/DownloadIcon'
-import IdeaLampIcon from '@bitrix24/b24icons-vue/outline/IdeaLampIcon'
-import ImageIcon from '@bitrix24/b24icons-vue/outline/ImageIcon'
-import ItalicIcon from '@bitrix24/b24icons-vue/outline/ItalicIcon'
-import LinkIcon from '@bitrix24/b24icons-vue/outline/LinkIcon'
-import NumberedListIcon from '@bitrix24/b24icons-vue/outline/NumberedListIcon'
-import QuoteIcon from '@bitrix24/b24icons-vue/outline/QuoteIcon'
-import RedoIcon from '@bitrix24/b24icons-vue/outline/RedoIcon'
-import RefreshIcon from '@bitrix24/b24icons-vue/outline/RefreshIcon'
-import StrikethroughIcon from '@bitrix24/b24icons-vue/outline/StrikethroughIcon'
-import TextFormatBottomIcon from '@bitrix24/b24icons-vue/outline/TextFormatBottomIcon'
-import TextFormatTopIcon from '@bitrix24/b24icons-vue/outline/TextFormatTopIcon'
-import TextFormatTopLeftIcon from '@bitrix24/b24icons-vue/outline/TextFormatTopLeftIcon'
-import TextFormatTopRightIcon from '@bitrix24/b24icons-vue/outline/TextFormatTopRightIcon'
-import TextIcon from '@bitrix24/b24icons-vue/outline/TextIcon'
-import TranslationIcon from '@bitrix24/b24icons-vue/outline/TranslationIcon'
-import TrashcanIcon from '@bitrix24/b24icons-vue/outline/TrashcanIcon'
-import UnderlineIcon from '@bitrix24/b24icons-vue/outline/UnderlineIcon'
-import UndoIcon from '@bitrix24/b24icons-vue/outline/UndoIcon'
 import type { EditorToolbarItem, EditorCustomHandlers } from '@bxshefby/b24ui-nuxt'
 import type { Editor } from '@tiptap/vue-3'
 
@@ -40,21 +10,21 @@ export function useEditorToolbar<T extends EditorCustomHandlers>(_customHandlers
 
   const toolbarItems: EditorToolbarItem<T>[][] = [[{
     kind: 'undo',
-    icon: UndoIcon,
+    icon: 'i-bx24-outline-undo',
     tooltip: { text: 'Отменить' }
   }, {
     kind: 'redo',
-    icon: RedoIcon,
+    icon: 'i-bx24-outline-redo',
     tooltip: { text: 'Повторить' }
   }], [{
     kind: 'imageUpload',
     label: 'Добавить',
-    icon: ImageIcon,
+    icon: 'i-bx24-outline-image',
     tooltip: { text: 'Добавить изображение' }
   }]]
 
   const bubbleToolbarItems = computed(() => [[{
-    icon: CopilotIcon,
+    icon: 'i-bx24-outline-copilot',
     label: 'Улучшить',
     activeColor: 'air-tertiary-no-accent',
 
@@ -65,30 +35,30 @@ export function useEditorToolbar<T extends EditorCustomHandlers>(_customHandlers
     items: [{
       kind: 'aiFix',
       label: 'Исправить ошибки',
-      icon: DoubleCheckIcon
+      icon: 'i-bx24-outline-double-check'
     }, {
       kind: 'aiExtend',
       label: 'Дополнить',
-      icon: ArrowDownSIcon
+      icon: 'i-bx24-outline-arrow-down-s'
     }, {
       kind: 'aiReduce',
       label: 'Сократить',
-      icon: ArrowTopSIcon
+      icon: 'i-bx24-outline-arrow-top-s'
     }, {
       kind: 'aiSimplify',
       label: 'Упростить',
-      icon: IdeaLampIcon
+      icon: 'i-bx24-outline-idea-lamp'
     }, {
       kind: 'aiContinue',
       label: 'Продолжить предложение',
-      icon: TextIcon
+      icon: 'i-bx24-outline-text'
     }, {
       kind: 'aiSummarize',
       label: 'Подвести итог',
-      icon: BulletedListIcon
+      icon: 'i-bx24-outline-bulleted-list'
     }, {
       label: 'Перевести',
-      icon: TranslationIcon,
+      icon: 'i-bx24-outline-translation',
       children: [{
         kind: 'aiTranslate',
         language: 'English',
@@ -124,79 +94,79 @@ export function useEditorToolbar<T extends EditorCustomHandlers>(_customHandlers
     }, {
       kind: 'paragraph',
       label: 'Абзац',
-      icon: TextIcon
+      icon: 'i-bx24-outline-text'
     }, {
       kind: 'heading',
       level: 1,
       label: 'Заголовок 1',
-      icon: TextFormatTopIcon
+      icon: 'i-bx24-outline-text-format-top'
     }, {
       kind: 'heading',
       level: 2,
       label: 'Заголовок 2',
-      icon: TextFormatTopLeftIcon
+      icon: 'i-bx24-outline-text-format-top-left'
     }, {
       kind: 'heading',
       level: 3,
       label: 'Заголовок 3',
-      icon: TextFormatTopRightIcon
+      icon: 'i-bx24-outline-text-format-top-right'
     }, {
       kind: 'heading',
       level: 4,
       label: 'Заголовок 4',
-      icon: TextFormatBottomIcon
+      icon: 'i-bx24-outline-text-format-bottom'
     }, {
       kind: 'bulletList',
       label: 'Маркированный список',
-      icon: BulletedListIcon
+      icon: 'i-bx24-outline-bulleted-list'
     }, {
       kind: 'orderedList',
       label: 'Нумерованный список',
-      icon: NumberedListIcon
+      icon: 'i-bx24-outline-numbered-list'
     }, {
       kind: 'taskList',
       label: 'Список задач',
-      icon: CheckListIcon
+      icon: 'i-bx24-outline-check-list'
     }, {
       kind: 'blockquote',
       label: 'Цитата',
-      icon: QuoteIcon
+      icon: 'i-bx24-outline-quote'
     }, {
       kind: 'codeBlock',
       label: 'Блок кода',
-      icon: DeveloperResourcesIcon
+      icon: 'i-bx24-outline-developer-resources'
     }]
   }], [{
     kind: 'mark',
     mark: 'bold',
-    icon: BoldIcon,
+    icon: 'i-bx24-outline-bold',
     tooltip: { text: 'Полужирный' }
   }, {
     kind: 'mark',
     mark: 'italic',
-    icon: ItalicIcon,
+    icon: 'i-bx24-outline-italic',
     tooltip: { text: 'Курсив' }
   }, {
     kind: 'mark',
     mark: 'underline',
-    icon: UnderlineIcon,
+    icon: 'i-bx24-outline-underline',
     tooltip: { text: 'Подчёркивание' }
   }, {
     kind: 'mark',
     mark: 'strike',
-    icon: StrikethroughIcon,
+    icon: 'i-bx24-outline-strikethrough',
     tooltip: { text: 'Зачёркивание' }
   }, {
     kind: 'mark',
     mark: 'code',
-    icon: DeveloperResourcesIcon,
+    icon: 'i-bx24-outline-developer-resources',
     tooltip: { text: 'Код' }
   }], [{
     slot: 'link' as const,
-    icon: LinkIcon
+    icon: 'i-bx24-outline-link'
   }, {
     kind: 'imageUpload',
-    icon: ImageIcon,
+    icon: 'i-bx24-outline-image',
     tooltip: { text: 'Изображение' }
   }]] satisfies EditorToolbarItem<T>[][])
 
@@ -204,12 +174,12 @@ export function useEditorToolbar<T extends EditorCustomHandlers>(_customHandlers
     const node = editor.state.doc.nodeAt(editor.state.selection.from)
 
     return [[{
-      icon: DownloadIcon,
+      icon: 'i-bx24-outline-download',
       to: node?.attrs?.src,
       download: true,
       tooltip: { text: 'Скачать' }
     }, {
-      icon: RefreshIcon,
+      icon: 'i-bx24-outline-refresh',
       tooltip: { text: 'Заменить' },
       onClick: () => {
         const { state } = editor
@@ -223,7 +193,7 @@ export function useEditorToolbar<T extends EditorCustomHandlers>(_customHandlers
         }
       }
     }], [{
-      icon: TrashcanIcon,
+      icon: 'i-bx24-outline-trashcan',
       tooltip: { text: 'Удалить' },
       onClick: () => {
         const { state } = editor
@@ -241,43 +211,43 @@ export function useEditorToolbar<T extends EditorCustomHandlers>(_customHandlers
 
   const getTableToolbarItems = (editor: Editor): EditorToolbarItem<T>[][] => {
     return [[{
-      icon: ArrowTopSIcon,
+      icon: 'i-bx24-outline-arrow-top-s',
       tooltip: { text: 'Добавить строку выше' },
       onClick: () => {
         editor.chain().focus().addRowBefore().run()
       }
     }, {
-      icon: ArrowDownSIcon,
+      icon: 'i-bx24-outline-arrow-down-s',
       tooltip: { text: 'Добавить строку ниже' },
       onClick: () => {
         editor.chain().focus().addRowAfter().run()
       }
     }, {
-      icon: ArrowLeftSIcon,
+      icon: 'i-bx24-outline-arrow-left-s',
       tooltip: { text: 'Добавить столбец слева' },
       onClick: () => {
         editor.chain().focus().addColumnBefore().run()
       }
     }, {
-      icon: ArrowRightSIcon,
+      icon: 'i-bx24-outline-arrow-right-s',
       tooltip: { text: 'Добавить столбец справа' },
       onClick: () => {
         editor.chain().focus().addColumnAfter().run()
       }
     }], [{
-      icon: BulletedListIcon,
+      icon: 'i-bx24-outline-bulleted-list',
       tooltip: { text: 'Удалить строку' },
       onClick: () => {
         editor.chain().focus().deleteRow().run()
       }
     }, {
-      icon: ColumnsIcon,
+      icon: 'i-bx24-outline-columns',
       tooltip: { text: 'Удалить столбец' },
       onClick: () => {
         editor.chain().focus().deleteColumn().run()
       }
     }], [{
-      icon: TrashcanIcon,
+      icon: 'i-bx24-outline-trashcan',
       tooltip: { text: 'Удалить таблицу' },
       onClick: () => {
         editor.chain().focus().deleteTable().run()

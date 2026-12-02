@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import DragMIcon from '@bitrix24/b24icons-vue/outline/DragMIcon'
-import PlusMIcon from '@bitrix24/b24icons-vue/outline/PlusMIcon'
 import initialDocument from '~/assets/document.md?raw'
 import type { EditorCustomHandlers } from '@bxshefby/b24ui-nuxt'
 import type { Editor } from '@tiptap/core'
@@ -28,6 +26,8 @@ const { extension: Completion, handlers: aiHandlers, isLoading: aiLoading } = us
 const {
   enabled: collaborationEnabled,
   ready: collaborationReady,
+  isConnected,
+  initializeDocument,
   extensions: collaborationExtensions,
   connectedUsers
 } = useEditorCollaboration({
@@ -65,24 +65,9 @@ const { toolbarItems, bubbleToolbarItems, getImageToolbarItems, getTableToolbarI
 // Default content - only used when Y.js document is empty
 const content = ref(initialDocument)
 
-// Set initial content for collaborative documents (only if empty)
-function onCreate({ editor }: { editor: Editor }) {
-  if (!collaborationEnabled) return
-
-  const storageKey = `editor-initialized-${room.value}`
-
-  // Skip if already initialized this session (handles HMR)
-  if (sessionStorage.getItem(storageKey)) return
-
-  // Wait for Y.js to sync existing content from server before checking if empty
-  setTimeout(() => {
-    const text = editor.state.doc.textContent.trim()
-    if (!text) {
-      editor.commands.setContent(content.value, { contentType: 'markdown' })
-    }
-    sessionStorage.setItem(storageKey, 'true')
-  }, 500)
-}
+watch(() => editorRef.value?.editor, editor => {
+  if (collaborationEnabled && editor) initializeDocument(editor, content.value)
+}, { flush: 'post' })
 
 function onUpdate(value: string) {
   if (!collaborationEnabled) {
@@ -109,8 +94,18 @@ const extensions = computed(() => [
 </script>
 
 <template>
+  <div v-if="room && (!collaborationEnabled || !collaborationReady)">
+    <AppHeader />
+    <B24Container class="py-12">
+      <h1 class="text-2xl font-bold">Совместный документ</h1>
+      <p class="my-4" role="status">
+        {{ collaborationEnabled ? 'Соединяемся с сервером комнаты…' : 'Владелец этого редактора пока не подключил сервер совместных документов.' }}
+      </p>
+      <B24Button to="/" label="Открыть личный редактор" color="air-primary" />
+    </B24Container>
+  </div>
   <B24Editor
-    v-if="collaborationReady"
+    v-else
     ref="editorRef"
     v-slot="{ editor, handlers }"
     :model-value="collaborationEnabled ? undefined : content"
@@ -126,9 +121,9 @@ const extensions = computed(() => [
       content: 'max-w-4xl mx-auto'
     }"
     @update:model-value="onUpdate"
-    @create="onCreate"
   >
     <AppHeader>
+      <span v-if="collaborationEnabled && !isConnected" role="status" class="text-sm">Восстанавливаем связь…</span>
       <EditorCollaborationUsers :users="connectedUsers" />
 
       <B24EditorToolbar
@@ -193,7 +188,7 @@ const extensions = computed(() => [
       @node-change="onNodeChange"
     >
       <B24Button
-        :icon="PlusMIcon"
+        icon="i-bx24-outline-plus-m"
         color="air-tertiary-no-accent"
 
         size="sm"
@@ -219,7 +214,7 @@ const extensions = computed(() => [
 
 
           size="sm"
-          :icon="DragMIcon"
+          icon="i-bx24-outline-drag-m"
           :active="open"
           :class="b24ui.handle()"
         />

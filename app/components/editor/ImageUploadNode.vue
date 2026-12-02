@@ -1,7 +1,4 @@
 <script setup lang="ts">
-import AlertIcon from '@bitrix24/b24icons-vue/outline/AlertIcon'
-import ImageIcon from '@bitrix24/b24icons-vue/outline/ImageIcon'
-import RefreshIcon from '@bitrix24/b24icons-vue/outline/RefreshIcon'
 import type { NodeViewProps } from '@tiptap/vue-3'
 import { NodeViewWrapper } from '@tiptap/vue-3'
 
@@ -53,7 +50,7 @@ async function onFileChange(file?: File | File[] | null) {
     >
       <template #leading>
         <B24Avatar
-          :icon="error ? AlertIcon : loading ? RefreshIcon : ImageIcon"
+          :icon="error ? 'i-bx24-outline-alert' : loading ? 'i-bx24-outline-refresh' : 'i-bx24-outline-image'"
           size="xl"
           :b24ui="{ icon: [loading && 'animate-spin', error && 'text-error'] }"
         />

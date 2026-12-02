@@ -1,18 +1,3 @@
-import BulletedListIcon from '@bitrix24/b24icons-vue/outline/BulletedListIcon'
-import CheckListIcon from '@bitrix24/b24icons-vue/outline/CheckListIcon'
-import ColumnsIcon from '@bitrix24/b24icons-vue/outline/ColumnsIcon'
-import CopilotIcon from '@bitrix24/b24icons-vue/outline/CopilotIcon'
-import DeveloperResourcesIcon from '@bitrix24/b24icons-vue/outline/DeveloperResourcesIcon'
-import ImageIcon from '@bitrix24/b24icons-vue/outline/ImageIcon'
-import MentionIcon from '@bitrix24/b24icons-vue/outline/MentionIcon'
-import MinusMIcon from '@bitrix24/b24icons-vue/outline/MinusMIcon'
-import NumberedListIcon from '@bitrix24/b24icons-vue/outline/NumberedListIcon'
-import QuoteIcon from '@bitrix24/b24icons-vue/outline/QuoteIcon'
-import SmileIcon from '@bitrix24/b24icons-vue/outline/SmileIcon'
-import TextFormatTopIcon from '@bitrix24/b24icons-vue/outline/TextFormatTopIcon'
-import TextFormatTopLeftIcon from '@bitrix24/b24icons-vue/outline/TextFormatTopLeftIcon'
-import TextFormatTopRightIcon from '@bitrix24/b24icons-vue/outline/TextFormatTopRightIcon'
-import TextIcon from '@bitrix24/b24icons-vue/outline/TextIcon'
 import type { EditorSuggestionMenuItem, EditorCustomHandlers } from '@bxshefby/b24ui-nuxt'
 
 export function useEditorSuggestions<T extends EditorCustomHandlers>(_customHandlers?: T) {
@@ -22,72 +7,72 @@ export function useEditorSuggestions<T extends EditorCustomHandlers>(_customHand
   }, {
     kind: 'aiContinue',
     label: 'Продолжить текст',
-    icon: CopilotIcon
+    icon: 'i-bx24-outline-copilot'
   }], [{
     type: 'label',
     label: 'Стиль'
   }, {
     kind: 'paragraph',
     label: 'Абзац',
-    icon: TextIcon
+    icon: 'i-bx24-outline-text'
   }, {
     kind: 'heading',
     level: 1,
     label: 'Заголовок 1',
-    icon: TextFormatTopIcon
+    icon: 'i-bx24-outline-text-format-top'
   }, {
     kind: 'heading',
     level: 2,
     label: 'Заголовок 2',
-    icon: TextFormatTopLeftIcon
+    icon: 'i-bx24-outline-text-format-top-left'
   }, {
     kind: 'heading',
     level: 3,
     label: 'Заголовок 3',
-    icon: TextFormatTopRightIcon
+    icon: 'i-bx24-outline-text-format-top-right'
   }, {
     kind: 'bulletList',
     label: 'Маркированный список',
-    icon: BulletedListIcon
+    icon: 'i-bx24-outline-bulleted-list'
   }, {
     kind: 'orderedList',
     label: 'Нумерованный список',
-    icon: NumberedListIcon
+    icon: 'i-bx24-outline-numbered-list'
   }, {
     kind: 'taskList',
     label: 'Список задач',
-    icon: CheckListIcon
+    icon: 'i-bx24-outline-check-list'
   }, {
     kind: 'blockquote',
     label: 'Цитата',
-    icon: QuoteIcon
+    icon: 'i-bx24-outline-quote'
   }, {
     kind: 'codeBlock',
     label: 'Блок кода',
-    icon: DeveloperResourcesIcon
+    icon: 'i-bx24-outline-developer-resources'
   }], [{
     type: 'label',
     label: 'Вставка'
   }, {
     kind: 'mention',
     label: 'Упоминание',
-    icon: MentionIcon
+    icon: 'i-bx24-outline-mention'
   }, {
     kind: 'emoji',
     label: 'Эмодзи',
-    icon: SmileIcon
+    icon: 'i-bx24-outline-smile'
   }, {
     kind: 'imageUpload',
     label: 'Изображение',
-    icon: ImageIcon
+    icon: 'i-bx24-outline-image'
   }, {
     kind: 'table',
     label: 'Таблица',
-    icon: ColumnsIcon
+    icon: 'i-bx24-outline-columns'
   }, {
     kind: 'horizontalRule',
     label: 'Разделитель',
-    icon: MinusMIcon
+    icon: 'i-bx24-outline-minus-m'
   }]] satisfies EditorSuggestionMenuItem<T>[][]
 
   return {

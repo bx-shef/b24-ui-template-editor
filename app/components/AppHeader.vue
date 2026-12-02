@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import DeveloperResourcesIcon from '@bitrix24/b24icons-vue/outline/DeveloperResourcesIcon'
 const { data: provider } = useNuxtData<{ enabled: boolean }>('editor-provider')
 const token = useState('editor-token', () => '')
 </script>
@@ -46,7 +45,7 @@ const token = useState('editor-token', () => '')
 
         <B24Button
           aria-label="Исходный код на GitHub"
-          :icon="DeveloperResourcesIcon"
+          icon="i-bx24-social-github"
           color="air-tertiary-no-accent"
 
           size="sm"
