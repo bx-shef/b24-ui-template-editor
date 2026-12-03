@@ -12,6 +12,9 @@ async function verify(browser, width, colorScheme) {
     const page = await context.newPage()
     const errors = []
     page.on('pageerror', error => errors.push(error.message))
+    page.on('console', message => {
+      if (message.type() === 'error') errors.push(message.text())
+    })
     async function visit(path) {
       const response = await page.goto(base + path)
       assert.equal(response.status(), 200, path)
@@ -32,6 +35,21 @@ async function verify(browser, width, colorScheme) {
     await page.keyboard.press('Enter')
     await page.keyboard.insertText('Новая строка протокола')
     await editor.getByText('Новая строка протокола', { exact: false }).first().waitFor()
+    const tableCount = await editor.locator('table').count()
+    await page.keyboard.press('Enter')
+    await page.keyboard.type('/')
+    await page.getByText('Таблица', { exact: true }).last().click()
+    assert.equal(await editor.locator('table').count(), tableCount + 1)
+
+    await page.getByRole('button', { name: 'Добавить', exact: true }).first().click()
+    const [uploaded] = await Promise.all([
+      page.waitForResponse(response => response.url().endsWith('/api/upload') && response.request().method() === 'POST'),
+      page.locator('input[type=file]').last().setInputFiles(require('node:path').join(__dirname, '../public/placeholder.jpeg'))
+    ])
+    assert.equal(uploaded.status(), 200)
+    const image = editor.locator('img[src^="/images/"]').last()
+    await image.waitFor()
+    await image.evaluate(element => element.decode())
     assert.deepEqual(errors, [])
     console.log('PASS', width, colorScheme)
   } finally {
