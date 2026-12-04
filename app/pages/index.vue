@@ -88,7 +88,9 @@ const extensions = computed(() => [
   ImageUpload,
   TableKit,
   TaskList,
-  TaskItem,
+  TaskItem.configure({
+    a11y: { checkboxLabel: node => node.textContent || 'Задача без названия' }
+  }),
   ...collaborationExtensions.value
 ])
 </script>
