@@ -17,7 +17,7 @@
     "@ai-sdk/openai": "4.0.122",
     "@ai-sdk/vue": "4.0.179",
     "@bxshefby/b24ui-nuxt": "2.20.0",
-    "@bxshefby/icons-json": "0.5.0",
+    "@bxshefby/icons-json": "0.7.0",
     "@tiptap/core": "3.35.1",
     "@tiptap/extension-collaboration": "3.35.1",
     "@tiptap/extension-collaboration-caret": "3.35.1",
@@ -53,6 +53,9 @@
     },
     "readdir-glob": {
       "minimatch": "11.0.10"
+    },
+    "@bxshefby/b24ui-nuxt": {
+      "@bxshefby/icons-json": "$@bxshefby/icons-json"
     }
   }
 }

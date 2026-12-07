@@ -52,6 +52,12 @@ async function verify(browser, width, colorScheme) {
     const tableCount = await editor.locator('table').count()
     await page.keyboard.press('Enter')
     await page.keyboard.type('/')
+    await page.waitForFunction(() => {
+      const icon = document.querySelector('[class*="editor-header-2"]')
+      if (!icon) return false
+      const style = getComputedStyle(icon)
+      return icon.getBoundingClientRect().width > 0 && (style.maskImage !== 'none' || style.backgroundImage !== 'none')
+    })
     await page.getByText('Таблица', { exact: true }).last().click()
     assert.equal(await editor.locator('table').count(), tableCount + 1)
 

@@ -24,7 +24,7 @@ export function useEditorToolbar<T extends EditorCustomHandlers>(_customHandlers
   }]]
 
   const bubbleToolbarItems = computed(() => [[{
-    icon: 'i-bx24-outline-copilot',
+    icon: 'i-bx24-outline-ai-stars',
     label: 'Улучшить',
     activeColor: 'air-tertiary-no-accent',
 
@@ -35,15 +35,15 @@ export function useEditorToolbar<T extends EditorCustomHandlers>(_customHandlers
     items: [{
       kind: 'aiFix',
       label: 'Исправить ошибки',
-      icon: 'i-bx24-outline-double-check'
+      icon: 'i-bx24-editor-check-grammar'
     }, {
       kind: 'aiExtend',
       label: 'Дополнить',
-      icon: 'i-bx24-outline-arrow-down-s'
+      icon: 'i-bx24-editor-make-longer'
     }, {
       kind: 'aiReduce',
       label: 'Сократить',
-      icon: 'i-bx24-outline-arrow-top-s'
+      icon: 'i-bx24-editor-make-shorter'
     }, {
       kind: 'aiSimplify',
       label: 'Упростить',
@@ -51,7 +51,7 @@ export function useEditorToolbar<T extends EditorCustomHandlers>(_customHandlers
     }, {
       kind: 'aiContinue',
       label: 'Продолжить предложение',
-      icon: 'i-bx24-outline-text'
+      icon: 'i-bx24-editor-text-amount'
     }, {
       kind: 'aiSummarize',
       label: 'Подвести итог',
@@ -79,6 +79,7 @@ export function useEditorToolbar<T extends EditorCustomHandlers>(_customHandlers
     }]
   }], [{
     label: 'Преобразовать',
+    useDropdown: true,
     activeColor: 'air-tertiary-no-accent',
 
     tooltip: { text: 'Преобразовать' },
@@ -99,22 +100,22 @@ export function useEditorToolbar<T extends EditorCustomHandlers>(_customHandlers
       kind: 'heading',
       level: 1,
       label: 'Заголовок 1',
-      icon: 'i-bx24-outline-text-format-top'
+      icon: 'i-bx24-editor-header'
     }, {
       kind: 'heading',
       level: 2,
       label: 'Заголовок 2',
-      icon: 'i-bx24-outline-text-format-top-left'
+      icon: 'i-bx24-editor-header-2'
     }, {
       kind: 'heading',
       level: 3,
       label: 'Заголовок 3',
-      icon: 'i-bx24-outline-text-format-top-right'
+      icon: 'i-bx24-editor-header-3'
     }, {
       kind: 'heading',
       level: 4,
       label: 'Заголовок 4',
-      icon: 'i-bx24-outline-text-format-bottom'
+      icon: 'i-bx24-editor-header-4'
     }, {
       kind: 'bulletList',
       label: 'Маркированный список',
@@ -134,7 +135,7 @@ export function useEditorToolbar<T extends EditorCustomHandlers>(_customHandlers
     }, {
       kind: 'codeBlock',
       label: 'Блок кода',
-      icon: 'i-bx24-outline-developer-resources'
+      icon: 'i-bx24-editor-enclose-text-in-code-tag'
     }]
   }], [{
     kind: 'mark',
@@ -211,31 +212,31 @@ export function useEditorToolbar<T extends EditorCustomHandlers>(_customHandlers
 
   const getTableToolbarItems = (editor: Editor): EditorToolbarItem<T>[][] => {
     return [[{
-      icon: 'i-bx24-outline-arrow-top-s',
+      icon: 'i-bx24-outline-insert-row-above',
       tooltip: { text: 'Добавить строку выше' },
       onClick: () => {
         editor.chain().focus().addRowBefore().run()
       }
     }, {
-      icon: 'i-bx24-outline-arrow-down-s',
+      icon: 'i-bx24-outline-insert-row-below',
       tooltip: { text: 'Добавить строку ниже' },
       onClick: () => {
         editor.chain().focus().addRowAfter().run()
       }
     }, {
-      icon: 'i-bx24-outline-arrow-left-s',
+      icon: 'i-bx24-outline-insert-column-left',
       tooltip: { text: 'Добавить столбец слева' },
       onClick: () => {
         editor.chain().focus().addColumnBefore().run()
       }
     }, {
-      icon: 'i-bx24-outline-arrow-right-s',
+      icon: 'i-bx24-outline-insert-column-right',
       tooltip: { text: 'Добавить столбец справа' },
       onClick: () => {
         editor.chain().focus().addColumnAfter().run()
       }
     }], [{
-      icon: 'i-bx24-outline-bulleted-list',
+      icon: 'i-bx24-outline-rows',
       tooltip: { text: 'Удалить строку' },
       onClick: () => {
         editor.chain().focus().deleteRow().run()
