@@ -65,6 +65,7 @@ test('open demo runs AI actions without a code, within limits, and explains prov
     const chunks = []
     for await (const chunk of req) chunks.push(chunk)
     seen.push({ auth: req.headers.authorization, body: JSON.parse(Buffer.concat(chunks)) })
+    if (mode === 'hang') return
     if (mode === 'balance') {
       res.writeHead(402, { 'content-type': 'application/json' })
       return res.end(JSON.stringify({ error: { message: 'Insufficient Balance' } }))
@@ -78,14 +79,14 @@ test('open demo runs AI actions without a code, within limits, and explains prov
     res.end('data: [DONE]\n\n')
   })
   const providerPort = await listen(provider)
-  t.after(() => provider.close())
+  t.after(() => { provider.closeAllConnections(); provider.close() })
   const base = {
     CHAT_PROVIDER: 'deepseek', CHAT_BASE_URL: 'http://127.0.0.1:' + providerPort + '/v1',
     CHAT_API_KEY: 'sk-secret-provider-key', CHAT_MODEL: 'deepseek-flash'
   }
 
   const open = await start(t, {
-    ...base, CHAT_PUBLIC_ACCESS: '1', CHAT_LIMIT_VISITOR_PER_HOUR: '2', CHAT_LIMIT_STAND_PER_DAY: '4', CHAT_LIMIT_PROMPT_CHARS: '40'
+    ...base, CHAT_PUBLIC_ACCESS: '1', CHAT_LIMIT_VISITOR_PER_HOUR: '2', CHAT_LIMIT_STAND_PER_DAY: '5', CHAT_LIMIT_PROMPT_CHARS: '40', CHAT_LIMIT_MODEL_TIMEOUT_MS: '1500', CHAT_OPERATOR_TOKEN: 'operator-code'
   })
   const status = (await open.request('/api/provider')).json()
   assert.deepEqual(status, { enabled: true, requiresToken: false, publicAccess: true })
@@ -96,6 +97,8 @@ test('open demo runs AI actions without a code, within limits, and explains prov
   assert.equal(fixed.text, 'Исправленный текст')
   assert.equal(seen[0].auth, 'Bearer sk-secret-provider-key')
   assert.deepEqual(seen[0].body.thinking, { type: 'disabled' })
+  // Длина ответа ограничена режимом действия
+  assert.equal(seen[0].body.max_tokens ?? seen[0].body.max_completion_tokens, 500)
   assert.equal((await run({ prompt: 'я'.repeat(41) })).status, 413)
   // Типы вне строки не обходят лимит длины и не доходят до провайдера
   const calls = seen.length
@@ -118,9 +121,17 @@ test('open demo runs AI actions without a code, within limits, and explains prov
   const empty = await run({ prompt: 'Пустой ответ' }, '203.0.113.3')
   assert.equal(empty.status, 502)
   assert.match(empty.json().message, /пустой ответ/)
+  // Провайдер молчит дольше предела: 504 с понятным текстом, а не «пустой ответ»
+  mode = 'hang'
+  const silent = await run({ prompt: 'Без ответа' }, '203.0.113.5')
+  assert.equal(silent.status, 504)
+  assert.match(silent.json().message, /не ответила вовремя/)
   mode = 'ok'
   assert.equal((await run({ prompt: 'Пятый' }, '203.0.113.4')).status, 429)
   assert.match((await run({ prompt: 'Пятый' }, '203.0.113.4')).json().message, /Дневной лимит/)
+  // Оператор с кодом идёт без лимитов, даже когда потолок стенда исчерпан
+  const operator = await open.request('/api/completion', { body: { mode: 'fix', prompt: 'Оператор' }, token: 'operator-code', address: '203.0.113.4' })
+  assert.equal(operator.status, 200)
   assert.ok(!open.output().includes('sk-secret-provider-key'), 'ключ не попадает в журнал сервера')
 
   // Без CHAT_PUBLIC_ACCESS по-прежнему нужен код оператора.

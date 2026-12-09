@@ -72,12 +72,13 @@ CRITICAL RULES:
   }
 
   const failure: { error?: unknown } = {}
+  const timeout = AbortSignal.timeout(editorLimits().modelTimeoutMs)
   const result = streamText({
     model: provider.chat(config.model!),
     instructions,
     prompt,
     maxOutputTokens,
-    abortSignal: AbortSignal.any([event.req.signal, AbortSignal.timeout(60_000)]),
+    abortSignal: AbortSignal.any([event.req.signal, timeout]),
     maxRetries: 0,
     onError: ({ error }) => { failure.error = error }
   })
@@ -92,8 +93,9 @@ CRITICAL RULES:
     failure.error ??= error
   }
   if (!first || first.done || !first.value) {
-    const { status, message } = failure.error
-      ? describeEditorModelError(failure.error)
+    // Тайм-аут SDK завершает поток без ошибки: распознаём его по сработавшему сигналу
+    const { status, message } = failure.error || timeout.aborted
+      ? describeEditorModelError(failure.error ?? timeout.reason)
       : { status: 502, message: 'Модель вернула пустой ответ. Повторите действие.' }
     throw createError({ status, message })
   }

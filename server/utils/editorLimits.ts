@@ -16,7 +16,8 @@ export function editorLimits() {
   return {
     visitorPerHour: number('CHAT_LIMIT_VISITOR_PER_HOUR', 30),
     standPerDay: number('CHAT_LIMIT_STAND_PER_DAY', 500),
-    promptChars: number('CHAT_LIMIT_PROMPT_CHARS', 4000)
+    promptChars: number('CHAT_LIMIT_PROMPT_CHARS', 4000),
+    modelTimeoutMs: number('CHAT_LIMIT_MODEL_TIMEOUT_MS', 60_000)
   }
 }
 
