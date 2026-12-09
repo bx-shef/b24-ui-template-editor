@@ -15,11 +15,12 @@ interface UseEditorCompletionOptions {
 }
 
 export function useEditorCompletion(editorRef: Ref<{ editor: Editor | undefined } | null | undefined>, options: UseEditorCompletionOptions = {}) {
-  const { data: provider } = useNuxtData<{ enabled: boolean }>('editor-provider')
+  const { data: provider } = useNuxtData<{ enabled: boolean, requiresToken?: boolean }>('editor-provider')
   const token = useState('editor-token', () => '')
-  const allowed = computed(() => Boolean(provider.value?.enabled && token.value.trim()))
+  // Код доступа нужен, только если демо не открыто (CHAT_PUBLIC_ACCESS)
+  const allowed = computed(() => Boolean(provider.value?.enabled && (provider.value.requiresToken === false || token.value.trim())))
   const toast = useToast()
-  const requestOptions = () => ({ headers: { authorization: 'Bearer ' + token.value.trim() } })
+  const requestOptions = () => ({ headers: (token.value.trim() ? { authorization: 'Bearer ' + token.value.trim() } : {}) as Record<string, string> })
   // CSRF protection
   const { csrf, headerName } = useCsrf()
 
@@ -56,7 +57,16 @@ export function useEditorCompletion(editorRef: Ref<{ editor: Editor | undefined 
       target = undefined
     },
     onError: (error) => {
-      toast.add({ title: 'Не удалось получить ответ', description: error.message })
+      // Сервер отвечает JSON с полем message: показываем его, а не сырой текст
+      let description = error.message
+      if (description[0] === '{') {
+        try {
+          description = JSON.parse(description).message || description
+        } catch {
+          // оставляем исходный текст
+        }
+      }
+      toast.add({ title: 'Не удалось получить ответ', description })
       target = undefined
       getCompletionStorage()?.clearSuggestion()
 

@@ -1,18 +1,31 @@
 import { createError, defineEventHandler, readBody } from 'nuxt/server'
 import { createOpenAI } from '@ai-sdk/openai'
-import { streamText, createTextStreamResponse } from 'ai'
+import { streamText } from 'ai'
 
 export default defineEventHandler(async (event) => {
   const config = editorProvider()
-  if (!config.apiKey || !config.token || !config.model) throw createError({ status: 503, message: 'ИИ-провайдер не подключён' })
-  if (event.req.headers.get('authorization') !== 'Bearer ' + config.token) throw createError({ status: 401, message: 'Проверьте код доступа к модели' })
-  const provider = createOpenAI({ baseURL: config.baseURL, apiKey: config.apiKey })
-  const { prompt, mode, language } = await readBody<{ prompt?: string, mode?: string, language?: string }>(event)
-  if (!prompt) {
+  const access = assertEditorAccess(event)
+  const provider = createOpenAI({ baseURL: config.baseURL, apiKey: config.apiKey, ...(config.kind === 'deepseek' && { fetch: withoutThinking }) })
+  const body = await readBody<{ prompt?: unknown, mode?: unknown, language?: unknown }>(event)
+  const { prompt } = body
+  // Типы проверяем до подсчёта длины: массив или объект в prompt/language иначе обходят лимит символов.
+  if (typeof prompt !== 'string' || !prompt) {
     throw createError({ status: 400, message: 'Prompt is required' })
   }
+  const modes = ['continue', 'fix', 'extend', 'reduce', 'simplify', 'summarize', 'translate']
+  const mode = typeof body.mode === 'string' && modes.includes(body.mode) ? body.mode : undefined
+  if (body.mode !== undefined && !mode) throw createError({ status: 400, message: 'Неизвестное действие' })
+  if (body.language !== undefined && (typeof body.language !== 'string' || body.language.length > 40)) {
+    throw createError({ status: 400, message: 'Некорректный язык перевода' })
+  }
+  const language = body.language as string | undefined
   if (prompt.length > 10_000) {
     throw createError({ status: 413, message: 'Prompt is too long' })
+  }
+  if (access === 'visitor') {
+    const { promptChars } = editorLimits()
+    if (prompt.length > promptChars) throw createError({ status: 413, message: 'Текст длиннее ' + promptChars + ' символов — выделите фрагмент покороче.' })
+    consumeEditorQuota(event)
   }
 
   let instructions: string
@@ -58,12 +71,46 @@ CRITICAL RULES:
       break
   }
 
+  const failure: { error?: unknown } = {}
+  const timeout = AbortSignal.timeout(editorLimits().modelTimeoutMs)
   const result = streamText({
-    model: provider.chat(config.model),
+    model: provider.chat(config.model!),
     instructions,
     prompt,
-    maxOutputTokens
+    maxOutputTokens,
+    abortSignal: AbortSignal.any([event.req.signal, timeout]),
+    maxRetries: 0,
+    onError: ({ error }) => { failure.error = error }
   })
 
-  return createTextStreamResponse({ stream: result.textStream })
+  // Заголовки уходят вместе с первым куском текста. Сбой до него — понятная HTTP-ошибка вместо пустого ответа 200.
+  const reader = result.textStream.getReader()
+  let first: ReadableStreamReadResult<string> | undefined
+  try {
+    do first = await reader.read()
+    while (!first.done && !first.value)
+  } catch (error) {
+    failure.error ??= error
+  }
+  if (!first || first.done || !first.value) {
+    // Тайм-аут SDK завершает поток без ошибки: распознаём его по сработавшему сигналу
+    const { status, message } = failure.error || timeout.aborted
+      ? describeEditorModelError(failure.error ?? timeout.reason)
+      : { status: 502, message: 'Модель вернула пустой ответ. Повторите действие.' }
+    throw createError({ status, message })
+  }
+  const head = first.value
+  return new Response(new ReadableStream<Uint8Array>({
+    start(controller) { controller.enqueue(new TextEncoder().encode(head)) },
+    async pull(controller) {
+      try {
+        const next = await reader.read()
+        if (next.done) controller.close()
+        else controller.enqueue(new TextEncoder().encode(next.value))
+      } catch (error) {
+        controller.error(error)
+      }
+    },
+    cancel: reason => reader.cancel(reason)
+  }), { headers: { 'content-type': 'text/plain; charset=utf-8' } })
 })

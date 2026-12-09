@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const { data: provider } = useNuxtData<{ enabled: boolean }>('editor-provider')
+const { data: provider } = useNuxtData<{ enabled: boolean, requiresToken?: boolean }>('editor-provider')
 const token = useState('editor-token', () => '')
 </script>
 <template>
@@ -27,7 +27,7 @@ const token = useState('editor-token', () => '')
     <slot />
 
     <template #right>
-      <B24Popover v-if="provider?.enabled">
+      <B24Popover v-if="provider?.enabled && provider.requiresToken !== false">
         <B24Button label="ИИ" aria-label="Настроить доступ к модели" size="sm" color="air-tertiary-no-accent" />
         <template #content>
           <B24FormField label="Код доступа к модели" class="p-3">
