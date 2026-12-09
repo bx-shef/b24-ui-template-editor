@@ -97,6 +97,12 @@ test('open demo runs AI actions without a code, within limits, and explains prov
   assert.equal(seen[0].auth, 'Bearer sk-secret-provider-key')
   assert.deepEqual(seen[0].body.thinking, { type: 'disabled' })
   assert.equal((await run({ prompt: 'я'.repeat(41) })).status, 413)
+  // Типы вне строки не обходят лимит длины и не доходят до провайдера
+  const calls = seen.length
+  assert.equal((await run({ prompt: [{ role: 'user', content: 'я'.repeat(500) }] })).status, 400)
+  assert.equal((await run({ prompt: 'Перевод', mode: 'translate', language: 'я'.repeat(500) })).status, 400)
+  assert.equal((await run({ prompt: 'Действие', mode: 'unknown' })).status, 400)
+  assert.equal(seen.length, calls)
   await run({ prompt: 'Второе' })
   const denied = await run({ prompt: 'Третье' })
   assert.equal(denied.status, 429)

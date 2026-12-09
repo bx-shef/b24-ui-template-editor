@@ -6,10 +6,19 @@ export default defineEventHandler(async (event) => {
   const config = editorProvider()
   const access = assertEditorAccess(event)
   const provider = createOpenAI({ baseURL: config.baseURL, apiKey: config.apiKey, ...(config.kind === 'deepseek' && { fetch: withoutThinking }) })
-  const { prompt, mode, language } = await readBody<{ prompt?: string, mode?: string, language?: string }>(event)
-  if (!prompt) {
+  const body = await readBody<{ prompt?: unknown, mode?: unknown, language?: unknown }>(event)
+  const { prompt } = body
+  // Типы проверяем до подсчёта длины: массив или объект в prompt/language иначе обходят лимит символов.
+  if (typeof prompt !== 'string' || !prompt) {
     throw createError({ status: 400, message: 'Prompt is required' })
   }
+  const modes = ['continue', 'fix', 'extend', 'reduce', 'simplify', 'summarize', 'translate']
+  const mode = typeof body.mode === 'string' && modes.includes(body.mode) ? body.mode : undefined
+  if (body.mode !== undefined && !mode) throw createError({ status: 400, message: 'Неизвестное действие' })
+  if (body.language !== undefined && (typeof body.language !== 'string' || body.language.length > 40)) {
+    throw createError({ status: 400, message: 'Некорректный язык перевода' })
+  }
+  const language = body.language as string | undefined
   if (prompt.length > 10_000) {
     throw createError({ status: 413, message: 'Prompt is too long' })
   }
