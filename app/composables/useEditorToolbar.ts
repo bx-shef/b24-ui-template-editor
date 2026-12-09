@@ -79,7 +79,6 @@ export function useEditorToolbar<T extends EditorCustomHandlers>(_customHandlers
     }]
   }], [{
     label: 'Преобразовать',
-    useDropdown: true,
     activeColor: 'air-tertiary-no-accent',
 
     tooltip: { text: 'Преобразовать' },
