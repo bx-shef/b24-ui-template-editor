@@ -122,7 +122,7 @@ function handleKeyDown(event: KeyboardEvent) {
       >
         <div class="flex items-center mr-0.5">
           <B24Button
-            icon="i-bx24-outline-check-m"
+            icon="i-bx24-outline-lower-right-arrow"
 
             size="sm"
             :disabled="!url && !active"
@@ -136,7 +136,7 @@ function handleKeyDown(event: KeyboardEvent) {
           />
 
           <B24Button
-            icon="i-bx24-outline-link"
+            icon="i-bx24-outline-go-to-l"
             color="air-tertiary-no-accent"
 
             size="sm"

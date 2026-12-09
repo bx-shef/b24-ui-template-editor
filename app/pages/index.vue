@@ -190,7 +190,7 @@ const extensions = computed(() => [
       @node-change="onNodeChange"
     >
       <B24Button
-        icon="i-bx24-outline-plus-m"
+        icon="i-bx24-outline-plus-l"
         color="air-tertiary-no-accent"
 
         size="sm"
@@ -216,7 +216,7 @@ const extensions = computed(() => [
 
 
           size="sm"
-          icon="i-bx24-outline-drag-m"
+          icon="i-bx24-outline-drag-l"
           :active="open"
           :class="b24ui.handle()"
         />

@@ -4,7 +4,8 @@ const base = process.env.TEST_BASE_URL || 'http://127.0.0.1:4173'
 
 async function verify(browser, width, colorScheme) {
   const context = await browser.newContext({
-    viewport: { width, height: width === 390 ? 844 : 900 },
+    viewport: { width, height: width <= 390 ? 844 : 900 },
+    hasTouch: width <= 390,
     colorScheme,
     permissions: ['clipboard-read', 'clipboard-write']
   })
@@ -27,10 +28,23 @@ async function verify(browser, width, colorScheme) {
     assert.equal(await page.locator('html').getAttribute('lang'), 'ru')
     assert.ok(await page.title())
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1))
+    const header = page.locator('header')
+    for (const name of ['Добавить', 'Исходный код на GitHub', /Переключить.*тему/]) {
+      const control = header.getByRole(name === 'Исходный код на GitHub' ? 'link' : 'button', { name })
+      assert.ok(await control.evaluate(element => {
+        const rect = element.getBoundingClientRect()
+        const hit = document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2)
+        return rect.left >= 0 && rect.right <= innerWidth && element.contains(hit)
+      }), String(name))
+    }
     await page.keyboard.press('Tab')
     assert.ok(await page.evaluate(() => document.activeElement !== document.body))
     const editor = page.locator('.tiptap[contenteditable=true]')
-    await editor.click()
+    if (width <= 390) {
+      await editor.getByText('Поставьте курсор', { exact: false }).first().tap()
+    } else {
+      await editor.click()
+    }
     await page.keyboard.press('Control+End')
     await page.keyboard.press('Enter')
     await page.keyboard.insertText('Новая строка протокола')
@@ -38,6 +52,12 @@ async function verify(browser, width, colorScheme) {
     const tableCount = await editor.locator('table').count()
     await page.keyboard.press('Enter')
     await page.keyboard.type('/')
+    await page.waitForFunction(() => {
+      const icon = document.querySelector('[class*="editor-header-2"]')
+      if (!icon) return false
+      const style = getComputedStyle(icon)
+      return icon.getBoundingClientRect().width > 0 && (style.maskImage !== 'none' || style.backgroundImage !== 'none')
+    })
     await page.getByText('Таблица', { exact: true }).last().click()
     assert.equal(await editor.locator('table').count(), tableCount + 1)
 
@@ -60,7 +80,7 @@ async function verify(browser, width, colorScheme) {
 async function run() {
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
   try {
-    for (const width of [390, 1440]) {
+    for (const width of [320, 390, 1440]) {
       for (const theme of ['light', 'dark']) await verify(browser, width, theme)
     }
   } finally {

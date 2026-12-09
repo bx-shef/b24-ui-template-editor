@@ -15,24 +15,24 @@ export function useEditorDragHandle<T extends EditorCustomHandlers>(customHandle
     if (CONVERTIBLE_TYPES.includes(nodeType)) {
       return [{
         label: 'Преобразовать',
-        icon: 'i-bx24-outline-repeat',
+        icon: 'i-bx24-outline-repeat-cycle',
         children: [
           { kind: 'paragraph', label: 'Абзац', icon: 'i-bx24-outline-text' },
-          { kind: 'heading', level: 1, label: 'Заголовок 1', icon: 'i-bx24-outline-text-format-top' },
-          { kind: 'heading', level: 2, label: 'Заголовок 2', icon: 'i-bx24-outline-text-format-top-left' },
-          { kind: 'heading', level: 3, label: 'Заголовок 3', icon: 'i-bx24-outline-text-format-top-right' },
-          { kind: 'heading', level: 4, label: 'Заголовок 4', icon: 'i-bx24-outline-text-format-bottom' },
+          { kind: 'heading', level: 1, label: 'Заголовок 1', icon: 'i-bx24-editor-header' },
+          { kind: 'heading', level: 2, label: 'Заголовок 2', icon: 'i-bx24-editor-header-2' },
+          { kind: 'heading', level: 3, label: 'Заголовок 3', icon: 'i-bx24-editor-header-3' },
+          { kind: 'heading', level: 4, label: 'Заголовок 4', icon: 'i-bx24-editor-header-4' },
           { kind: 'bulletList', label: 'Маркированный список', icon: 'i-bx24-outline-bulleted-list' },
           { kind: 'orderedList', label: 'Нумерованный список', icon: 'i-bx24-outline-numbered-list' },
           { kind: 'taskList', label: 'Список задач', icon: 'i-bx24-outline-check-list' },
           { kind: 'blockquote', label: 'Цитата', icon: 'i-bx24-outline-quote' },
-          { kind: 'codeBlock', label: 'Блок кода', icon: 'i-bx24-outline-developer-resources' }
+          { kind: 'codeBlock', label: 'Блок кода', icon: 'i-bx24-editor-enclose-text-in-code-tag' }
         ]
       }, {
         kind: 'clearFormatting',
         pos,
         label: 'Сбросить форматирование',
-        icon: 'i-bx24-outline-undo'
+        icon: 'i-bx24-editor-remove-formatting'
       }]
     }
 
@@ -51,7 +51,7 @@ export function useEditorDragHandle<T extends EditorCustomHandlers>(customHandle
     if (nodeType === 'table') {
       return [{
         label: 'Очистить ячейки',
-        icon: 'i-bx24-outline-trashcan',
+        icon: 'i-bx24-outline-text-format-cancel',
         onSelect: () => {
           if (pos === undefined) return
           const tableNode = editor.state.doc.nodeAt(pos)
@@ -104,7 +104,7 @@ export function useEditorDragHandle<T extends EditorCustomHandlers>(customHandle
         kind: 'duplicate',
         pos: selectedNode.value?.pos,
         label: 'Дублировать',
-        icon: 'i-bx24-outline-duplicate'
+        icon: 'i-bx24-outline-copy'
       },
       {
         label: 'Скопировать',
@@ -124,13 +124,13 @@ export function useEditorDragHandle<T extends EditorCustomHandlers>(customHandle
         kind: 'moveUp',
         pos: selectedNode.value?.pos,
         label: 'Переместить выше',
-        icon: 'i-bx24-outline-arrow-top-m'
+        icon: 'i-bx24-outline-arrow-top-l'
       },
       {
         kind: 'moveDown',
         pos: selectedNode.value?.pos,
         label: 'Переместить ниже',
-        icon: 'i-bx24-outline-arrow-down-m'
+        icon: 'i-bx24-outline-arrow-down-l'
       }
     ], [
       {

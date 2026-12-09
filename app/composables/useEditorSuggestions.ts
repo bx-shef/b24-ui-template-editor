@@ -7,7 +7,7 @@ export function useEditorSuggestions<T extends EditorCustomHandlers>(_customHand
   }, {
     kind: 'aiContinue',
     label: 'Продолжить текст',
-    icon: 'i-bx24-outline-copilot'
+    icon: 'i-bx24-outline-ai-stars'
   }], [{
     type: 'label',
     label: 'Стиль'
@@ -19,17 +19,17 @@ export function useEditorSuggestions<T extends EditorCustomHandlers>(_customHand
     kind: 'heading',
     level: 1,
     label: 'Заголовок 1',
-    icon: 'i-bx24-outline-text-format-top'
+    icon: 'i-bx24-editor-header'
   }, {
     kind: 'heading',
     level: 2,
     label: 'Заголовок 2',
-    icon: 'i-bx24-outline-text-format-top-left'
+    icon: 'i-bx24-editor-header-2'
   }, {
     kind: 'heading',
     level: 3,
     label: 'Заголовок 3',
-    icon: 'i-bx24-outline-text-format-top-right'
+    icon: 'i-bx24-editor-header-3'
   }, {
     kind: 'bulletList',
     label: 'Маркированный список',
@@ -49,7 +49,7 @@ export function useEditorSuggestions<T extends EditorCustomHandlers>(_customHand
   }, {
     kind: 'codeBlock',
     label: 'Блок кода',
-    icon: 'i-bx24-outline-developer-resources'
+    icon: 'i-bx24-editor-enclose-text-in-code-tag'
   }], [{
     type: 'label',
     label: 'Вставка'
@@ -60,7 +60,7 @@ export function useEditorSuggestions<T extends EditorCustomHandlers>(_customHand
   }, {
     kind: 'emoji',
     label: 'Эмодзи',
-    icon: 'i-bx24-outline-smile'
+    icon: 'i-bx24-editor-insert-emoji'
   }, {
     kind: 'imageUpload',
     label: 'Изображение',
@@ -68,11 +68,11 @@ export function useEditorSuggestions<T extends EditorCustomHandlers>(_customHand
   }, {
     kind: 'table',
     label: 'Таблица',
-    icon: 'i-bx24-outline-columns'
+    icon: 'i-bx24-editor-table-editor'
   }, {
     kind: 'horizontalRule',
     label: 'Разделитель',
-    icon: 'i-bx24-outline-minus-m'
+    icon: 'i-bx24-editor-hr'
   }]] satisfies EditorSuggestionMenuItem<T>[][]
 
   return {

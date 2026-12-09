@@ -50,9 +50,9 @@ async function onFileChange(file?: File | File[] | null) {
     >
       <template #leading>
         <B24Avatar
-          :icon="error ? 'i-bx24-outline-alert' : loading ? 'i-bx24-outline-refresh' : 'i-bx24-outline-image'"
+          :icon="error ? 'i-bx24-outline-alert' : loading ? 'i-bx24-animated-loader-wait' : 'i-bx24-outline-image'"
           size="xl"
-          :b24ui="{ icon: [loading && 'animate-spin', error && 'text-error'] }"
+          :b24ui="{ icon: error ? 'text-error' : '' }"
         />
       </template>
     </B24FileUpload>

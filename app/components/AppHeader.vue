@@ -6,8 +6,11 @@ const token = useState('editor-token', () => '')
   <B24Header
     :toggle="false"
     :b24ui="{
-      container: 'sm:px-14!',
-      right: 'justify-end-safe overflow-x-auto py-2'
+      root: 'max-sm:h-auto',
+      container: 'max-sm:grid max-sm:grid-cols-[1fr_auto] max-sm:gap-x-2 max-sm:gap-y-0 max-sm:py-1 sm:px-14!',
+      left: 'min-w-0',
+      center: 'flex min-w-0 items-center gap-2 max-sm:order-last max-sm:col-span-2 max-sm:flex-wrap max-sm:empty:hidden sm:ms-auto',
+      right: 'lg:flex-none'
     }"
   >
     <template #left>
@@ -15,14 +18,15 @@ const token = useState('editor-token', () => '')
         to="/"
         class="focus-visible:outline-3 outline-primary/25 rounded-md p-1 -ms-1"
       >
-        <strong class="whitespace-nowrap">Битрикс24 UI</strong>
+        <strong class="whitespace-nowrap"><span class="sm:hidden">Б24 UI</span><span class="hidden sm:inline">Битрикс24 UI</span></strong>
       </NuxtLink>
 
       <TemplateMenu />
     </template>
 
+    <slot />
+
     <template #right>
-      <slot />
       <B24Popover v-if="provider?.enabled">
         <B24Button label="ИИ" aria-label="Настроить доступ к модели" size="sm" color="air-tertiary-no-accent" />
         <template #content>
@@ -34,7 +38,7 @@ const token = useState('editor-token', () => '')
 
       <B24Separator
         orientation="vertical"
-        class="h-7"
+        class="hidden h-7 sm:block"
       />
 
       <div
