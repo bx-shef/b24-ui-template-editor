@@ -1,4 +1,4 @@
 export default defineEventHandler(() => {
-  const config = editorProvider()
-  return { enabled: Boolean(config.apiKey && config.model && config.token) }
+  const { open } = editorProvider()
+  return { enabled: editorEnabled(), requiresToken: !open, publicAccess: open }
 })

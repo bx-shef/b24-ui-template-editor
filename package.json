@@ -11,7 +11,8 @@
     "build": "nuxt build",
     "typecheck": "nuxt typecheck",
     "preview": "nuxt preview",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "test:integration": "node --test tests/integration/*.test.mjs"
   },
   "dependencies": {
     "@ai-sdk/openai": "4.0.122",

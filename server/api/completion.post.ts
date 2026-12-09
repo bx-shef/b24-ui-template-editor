@@ -1,18 +1,22 @@
 import { createError, defineEventHandler, readBody } from 'nuxt/server'
 import { createOpenAI } from '@ai-sdk/openai'
-import { streamText, createTextStreamResponse } from 'ai'
+import { streamText } from 'ai'
 
 export default defineEventHandler(async (event) => {
   const config = editorProvider()
-  if (!config.apiKey || !config.token || !config.model) throw createError({ status: 503, message: 'ИИ-провайдер не подключён' })
-  if (event.req.headers.get('authorization') !== 'Bearer ' + config.token) throw createError({ status: 401, message: 'Проверьте код доступа к модели' })
-  const provider = createOpenAI({ baseURL: config.baseURL, apiKey: config.apiKey })
+  const access = assertEditorAccess(event)
+  const provider = createOpenAI({ baseURL: config.baseURL, apiKey: config.apiKey, ...(config.kind === 'deepseek' && { fetch: withoutThinking }) })
   const { prompt, mode, language } = await readBody<{ prompt?: string, mode?: string, language?: string }>(event)
   if (!prompt) {
     throw createError({ status: 400, message: 'Prompt is required' })
   }
   if (prompt.length > 10_000) {
     throw createError({ status: 413, message: 'Prompt is too long' })
+  }
+  if (access === 'visitor') {
+    const { promptChars } = editorLimits()
+    if (prompt.length > promptChars) throw createError({ status: 413, message: 'Текст длиннее ' + promptChars + ' символов — выделите фрагмент покороче.' })
+    consumeEditorQuota(event)
   }
 
   let instructions: string
@@ -58,12 +62,44 @@ CRITICAL RULES:
       break
   }
 
+  const failure: { error?: unknown } = {}
   const result = streamText({
-    model: provider.chat(config.model),
+    model: provider.chat(config.model!),
     instructions,
     prompt,
-    maxOutputTokens
+    maxOutputTokens,
+    abortSignal: AbortSignal.any([event.req.signal, AbortSignal.timeout(60_000)]),
+    maxRetries: 0,
+    onError: ({ error }) => { failure.error = error }
   })
 
-  return createTextStreamResponse({ stream: result.textStream })
+  // Заголовки уходят вместе с первым куском текста. Сбой до него — понятная HTTP-ошибка вместо пустого ответа 200.
+  const reader = result.textStream.getReader()
+  let first: ReadableStreamReadResult<string> | undefined
+  try {
+    do first = await reader.read()
+    while (!first.done && !first.value)
+  } catch (error) {
+    failure.error ??= error
+  }
+  if (!first || first.done || !first.value) {
+    const { status, message } = failure.error
+      ? describeEditorModelError(failure.error)
+      : { status: 502, message: 'Модель вернула пустой ответ. Повторите действие.' }
+    throw createError({ status, message })
+  }
+  const head = first.value
+  return new Response(new ReadableStream<Uint8Array>({
+    start(controller) { controller.enqueue(new TextEncoder().encode(head)) },
+    async pull(controller) {
+      try {
+        const next = await reader.read()
+        if (next.done) controller.close()
+        else controller.enqueue(new TextEncoder().encode(next.value))
+      } catch (error) {
+        controller.error(error)
+      }
+    },
+    cancel: reason => reader.cancel(reason)
+  }), { headers: { 'content-type': 'text/plain; charset=utf-8' } })
 })
