@@ -104,7 +104,7 @@ export function useEditorDragHandle<T extends EditorCustomHandlers>(customHandle
         kind: 'duplicate',
         pos: selectedNode.value?.pos,
         label: 'Дублировать',
-        icon: 'i-bx24-outline-copy'
+        icon: 'i-bx24-outline-duplicate'
       },
       {
         label: 'Скопировать',
