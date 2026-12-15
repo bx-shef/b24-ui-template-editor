@@ -64,6 +64,24 @@ const { toolbarItems, bubbleToolbarItems, getImageToolbarItems, getTableToolbarI
 
 // Default content - only used when Y.js document is empty
 const content = ref(initialDocument)
+const draftKey = 'b24-editor:personal-draft:v1'
+const draftReady = ref(false)
+const draftSaved = ref(false)
+
+onMounted(() => {
+  if (room.value || collaborationEnabled) return
+  try {
+    const saved = window.localStorage.getItem(draftKey)
+    if (saved !== null) {
+      content.value = saved
+      draftSaved.value = true
+    }
+  } catch {
+    draftSaved.value = false
+  } finally {
+    draftReady.value = true
+  }
+})
 
 watch(() => editorRef.value?.editor, editor => {
   if (collaborationEnabled && editor) initializeDocument(editor, content.value)
@@ -72,6 +90,13 @@ watch(() => editorRef.value?.editor, editor => {
 function onUpdate(value: string) {
   if (!collaborationEnabled) {
     content.value = value
+    if (!draftReady.value || room.value) return
+    try {
+      window.localStorage.setItem(draftKey, value)
+      draftSaved.value = true
+    } catch {
+      draftSaved.value = false
+    }
   }
 }
 
@@ -125,6 +150,7 @@ const extensions = computed(() => [
     @update:model-value="onUpdate"
   >
     <AppHeader>
+      <span v-if="draftSaved && !room" class="sr-only" role="status">Черновик сохранён в этом браузере</span>
       <span v-if="collaborationEnabled && !isConnected" role="status" class="text-sm">Восстанавливаем связь…</span>
       <EditorCollaborationUsers :users="connectedUsers" />
 

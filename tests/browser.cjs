@@ -70,6 +70,11 @@ async function verify(browser, width, colorScheme) {
     const image = editor.locator('img[src^="/images/"]').last()
     await image.waitFor()
     await image.evaluate(element => element.decode())
+    await page.getByRole('status').filter({ hasText: 'Черновик сохранён в этом браузере' }).waitFor()
+    await page.reload()
+    await editor.getByText('Новая строка протокола', { exact: false }).first().waitFor()
+    assert.equal(await editor.locator('table').count(), tableCount + 1)
+    await editor.locator('img[src^="/images/"]').last().waitFor()
     assert.deepEqual(errors, [])
     console.log('PASS', width, colorScheme)
   } finally {
