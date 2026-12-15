@@ -3,10 +3,12 @@ import initialDocument from '~/assets/document.md?raw'
 import type { EditorCustomHandlers } from '@bxshefby/b24ui-nuxt'
 import type { Editor } from '@tiptap/core'
 import { TaskList, TaskItem } from '@tiptap/extension-list'
+import { VueNodeViewRenderer } from '@tiptap/vue-3'
 import { TableKit } from '@tiptap/extension-table'
 import { CellSelection } from '@tiptap/pm/tables'
 import { CodeBlockShiki } from 'tiptap-extension-code-block-shiki'
 import { ImageUpload } from '~/components/editor/ImageUploadExtension'
+import TaskItemNode from '~/components/editor/TaskItemNode.vue'
 
 const route = useRoute()
 const runtimeConfig = useRuntimeConfig()
@@ -113,8 +115,10 @@ const extensions = computed(() => [
   ImageUpload,
   TableKit,
   TaskList,
-  TaskItem.configure({
-    a11y: { checkboxLabel: node => node.textContent || 'Задача без названия' }
+  TaskItem.extend({
+    addNodeView() {
+      return VueNodeViewRenderer(TaskItemNode)
+    }
   }),
   ...collaborationExtensions.value
 ])
