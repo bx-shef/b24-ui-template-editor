@@ -1,10 +1,20 @@
 import { createError, defineEventHandler } from 'nuxt/server'
 import { saveImage } from '../utils/saveImage'
 import { imageFormats } from '../utils/images'
+import { createWriteQuota } from '../utils/writeQuota'
+
+const takeUpload = createWriteQuota(30, 300)
 
 export default defineEventHandler(async event => {
   const reader = event.req.body?.getReader()
   if (!reader) throw createError({ status: 400 })
+  const visitor = (event.req.headers.get('x-forwarded-for') || '').split(',').at(-1)?.trim() || 'unknown'
+  const wait = takeUpload([visitor])
+  if (wait) {
+    reader.releaseLock()
+    event.res.headers.set('retry-after', String(wait))
+    throw createError({ status: 429, message: 'Лимит загрузок изображений исчерпан. Повторите позже.' })
+  }
   let size = 0
   const chunks: Uint8Array[] = []
   try {
