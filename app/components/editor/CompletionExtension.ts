@@ -148,7 +148,7 @@ export const Completion = Extension.create<CompletionOptions, CompletionStorage>
         editor.view.dispatch(editor.state.tr.setMeta('completionUpdate', true))
 
         // Insert the suggestion text
-        editor.chain().focus().insertContentAt(position, suggestion).run()
+        editor.chain().focus().setMeta('completionUpdate', true).insertContentAt(position, suggestion).run()
 
         this.options.onAccept?.()
         return true
