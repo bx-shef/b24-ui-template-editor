@@ -173,7 +173,8 @@ export const Completion = Extension.create<CompletionOptions, CompletionStorage>
       dismiss(editor as Editor, this.storage, this.options)
     }
 
-    if (this.options.autoTrigger) {
+    // Model output must never trigger another request.
+    if (this.options.autoTrigger && !transaction.getMeta('completionUpdate')) {
       this.storage.debouncedTrigger?.(editor as Editor)
     }
   },
@@ -192,7 +193,8 @@ export const Completion = Extension.create<CompletionOptions, CompletionStorage>
     const options = this.options
 
     // Create debounced trigger function for this instance
-    this.storage.debouncedTrigger = useDebounceFn((editor: Editor) => {
+    const schedule = useDebounceFn((editor: Editor, doc: Editor['state']['doc']) => {
+      if (editor.isDestroyed || editor.state.doc !== doc) return
       if (!options.onTrigger) return
 
       const { state } = editor
@@ -224,6 +226,7 @@ export const Completion = Extension.create<CompletionOptions, CompletionStorage>
       storage.position = selection.from
       storage.visible = true
     }, options.debounce || 250)
+    this.storage.debouncedTrigger = editor => schedule(editor, editor.state.doc)
   },
 
   onDestroy() {

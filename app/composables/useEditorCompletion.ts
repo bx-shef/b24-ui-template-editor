@@ -50,6 +50,7 @@ export function useEditorCompletion(editorRef: Ref<{ editor: Editor | undefined 
         const range = { from: target.from.position, to: target.to.position }
         editor.chain()
           .focus()
+          .setMeta('completionUpdate', true)
           .insertContentAt(range, parseResult(editor, range, completionText))
           .run()
       }
@@ -94,6 +95,7 @@ export function useEditorCompletion(editorRef: Ref<{ editor: Editor | undefined 
       }
 
       editor.chain().focus().command(({ tr }) => {
+        tr.setMeta('completionUpdate', true)
         tr.insertText(delta, pos)
         return true
       }).run()
