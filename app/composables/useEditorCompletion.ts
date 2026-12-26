@@ -174,6 +174,38 @@ export function useEditorCompletion(editorRef: Ref<{ editor: Editor | undefined 
     return $from.parent.isTextblock && $from.sameParent(doc.resolve(to)) ? $from.parent : undefined
   }
 
+  const consentOpen = ref(false)
+  let consented = false
+  let pending: (() => void) | undefined
+
+  function requestConsent(editor: Editor, run: () => void) {
+    if (consented) return run()
+    if (pending) return
+    const { doc, selection } = editor.state
+    pending = () => {
+      if (editor.isDestroyed || editor !== editorRef.value?.editor || !allowed.value) return
+      if (!doc.eq(editor.state.doc) || !selection.eq(editor.state.selection)) {
+        toast.add({ description: 'Документ или выделение изменилось. Выберите команду заново.' })
+        return
+      }
+      consented = true
+      run()
+    }
+    consentOpen.value = true
+  }
+
+  function confirmConsent() {
+    const run = pending
+    pending = undefined
+    consentOpen.value = false
+    run?.()
+  }
+
+  function restoreFocus() {
+    pending = undefined
+    editorRef.value?.editor?.commands.focus()
+  }
+
   function completeContinue(editor: Editor, pos: number) {
     mode.value = 'continue'
     complete(getMarkdown(editor, 0, pos).slice(-MAX_CONTEXT_LENGTH), requestOptions())
@@ -205,7 +237,7 @@ export function useEditorCompletion(editorRef: Ref<{ editor: Editor | undefined 
   // Configure Completion extension
   const extension = Completion.configure({
     onTrigger: (editor) => {
-      if (!allowed.value || isLoading.value) return false
+      if (!consented || !allowed.value || isLoading.value) return false
       completeContinue(editor, editor.state.selection.from)
     },
     onAccept: () => {
@@ -221,7 +253,7 @@ export function useEditorCompletion(editorRef: Ref<{ editor: Editor | undefined 
     return {
       canExecute: (editor: Editor) => allowed.value && !editor.state.selection.empty && !isLoading.value,
       execute: (editor: Editor, cmd?: { language?: string }) => {
-        triggerTransform(editor, transformMode, cmd?.language)
+        requestConsent(editor, () => triggerTransform(editor, transformMode, cmd?.language))
         return editor.chain()
       },
       isActive: (_editor: Editor, cmd?: { language?: string }) => !!(isLoading.value && mode.value === transformMode && language.value === cmd?.language),
@@ -234,7 +266,7 @@ export function useEditorCompletion(editorRef: Ref<{ editor: Editor | undefined 
     aiContinue: {
       canExecute: () => allowed.value && !isLoading.value,
       execute: (editor: Editor) => {
-        triggerContinue(editor)
+        requestConsent(editor, () => triggerContinue(editor))
         return editor.chain()
       },
       isActive: () => !!(isLoading.value && mode.value === 'continue'),
@@ -249,6 +281,9 @@ export function useEditorCompletion(editorRef: Ref<{ editor: Editor | undefined 
   }
 
   return {
+    consentOpen,
+    confirmConsent,
+    restoreFocus,
     extension,
     handlers,
     isLoading,
