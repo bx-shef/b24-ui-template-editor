@@ -7,7 +7,7 @@
 [Открыть демо](https://editor.templates.bx-shef.by/) · [Мобильный экран](screenshots/mobile.png) · [Архитектура, MCP, Skills и промпт для адаптации](AGENTS.md) · [Исходный шаблон](https://github.com/nuxt-ui-templates/editor/tree/9289d6d8888cc2734b95875f5609f35eb4a389f2)
 
 ```sh
-git clone https://github.com/bx-shef/b24-ui-template-editor.git
+git clone --branch main https://github.com/bx-shef/b24-ui-template-editor.git
 cd b24-ui-template-editor
 npm ci
 npm run dev
