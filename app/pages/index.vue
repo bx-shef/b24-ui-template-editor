@@ -23,7 +23,7 @@ const user = useState('user', () => ({
 
 const editorRef = useTemplateRef('editorRef')
 
-const { extension: Completion, handlers: aiHandlers, isLoading: aiLoading } = useEditorCompletion(editorRef)
+const { extension: Completion, handlers: aiHandlers, isLoading: aiLoading, consentOpen, confirmConsent, restoreFocus } = useEditorCompletion(editorRef)
 
 const {
   enabled: collaborationEnabled,
@@ -252,5 +252,48 @@ const extensions = computed(() => [
         />
       </B24DropdownMenu>
     </B24EditorDragHandle>
+
+    <B24Modal
+      v-model:open="consentOpen"
+      title="Передать текст модели?"
+      :confirm="{
+        layout: 'illustrated',
+        actions: [
+          { key: 'confirm', label: 'Разрешить и продолжить' },
+          { key: 'cancel', label: 'Отмена' }
+        ]
+      }"
+      @confirm="confirmConsent"
+      @after:leave="restoreFocus"
+    >
+      <template #illustration>
+        <B24Icon name="i-bx24-outline-edit-l" class="size-16 text-primary" aria-hidden="true" />
+      </template>
+      <template #body>
+        <ul class="flex flex-col gap-4">
+          <B24PageFeature
+            as="li"
+            icon="i-bx24-outline-edit-l"
+            title="Какой текст уйдёт"
+            description="Для правки — выделение, для продолжения и автодополнения — до 2000 символов перед курсором."
+          />
+          <B24PageFeature
+            as="li"
+            icon="i-bx24-outline-earth"
+            title="Кто получит текст"
+            description="Внешний ИИ-провайдер, подключённый к редактору. После согласия запросы также отправляются при наборе."
+          />
+          <B24PageFeature
+            as="li"
+            icon="i-bx24-outline-circle-check"
+            title="Как изменится документ"
+            description="Правка заменит выделение, продолжение добавится в текст. Подсказку можно отклонить."
+          />
+        </ul>
+      </template>
+      <template #finePrint>
+        Разрешение действует до перезагрузки страницы. Не вводите конфиденциальные данные.
+      </template>
+    </B24Modal>
   </B24Editor>
 </template>
