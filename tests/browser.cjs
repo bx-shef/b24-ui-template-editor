@@ -40,6 +40,46 @@ async function verify(browser, width, colorScheme) {
     await page.keyboard.press('Tab')
     assert.ok(await page.evaluate(() => document.activeElement !== document.body))
     const editor = page.locator('.tiptap[contenteditable=true]')
+    await editor.locator('p').first().evaluate(el => {
+      el.closest('[contenteditable]').focus()
+      const range = document.createRange()
+      range.selectNodeContents(el)
+      window.getSelection().removeAllRanges()
+      window.getSelection().addRange(range)
+    })
+    const link = page.getByRole('button', { name: 'Ссылка', exact: true })
+    await link.waitFor()
+    for (const name of ['Полужирный', 'Курсив', 'Ссылка', 'Изображение']) {
+      const button = page.getByRole('button', { name, exact: true }).last()
+      await page.waitForFunction(el => {
+        const box = el.getBoundingClientRect()
+        return box.top >= document.querySelector('header').getBoundingClientRect().bottom
+          && box.bottom <= innerHeight && box.left >= 0 && box.right <= innerWidth
+          && el.contains(document.elementFromPoint(box.left + box.width / 2, box.top + 2))
+      }, await button.elementHandle())
+    }
+    for (const [key, name] of [['b', 'Полужирный'], ['i', 'Курсив']]) {
+      await page.keyboard.press('Control+' + key)
+      await page.getByRole('button', { name, exact: true, pressed: true }).waitFor()
+    }
+    await link.click()
+    const address = page.getByLabel('Адрес ссылки', { exact: true })
+    await address.fill('https://example.org/docs')
+    await address.press('Enter')
+    const addedLink = editor.locator('a[href="https://example.org/docs"]')
+    await addedLink.waitFor()
+    await page.reload()
+    await addedLink.waitFor()
+    await addedLink.evaluate(el => {
+      el.closest('[contenteditable]').focus()
+      const range = document.createRange()
+      range.selectNodeContents(el)
+      window.getSelection().removeAllRanges()
+      window.getSelection().addRange(range)
+    })
+    await page.getByRole('button', { name: 'Ссылка', exact: true, pressed: true }).click()
+    await page.getByTitle('Удалить ссылку', { exact: true }).click()
+    await addedLink.waitFor({ state: 'detached' })
     const taskName = 'Проверить реквизиты'
     const task = editor.getByRole('checkbox', { name: taskName, exact: true })
     await task.press('Space')

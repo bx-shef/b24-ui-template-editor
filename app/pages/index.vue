@@ -21,6 +21,12 @@ const user = useState('user', () => ({
 }))
 
 
+// Leave room for the two-row mobile header when the toolbar flips above the selection.
+const bubbleOptions = {
+  placement: 'bottom' as const,
+  flip: { padding: { top: 80, right: 8, bottom: 16, left: 8 } }
+}
+
 const editorRef = useTemplateRef('editorRef')
 
 const { extension: Completion, handlers: aiHandlers, isLoading: aiLoading, consentOpen, confirmConsent, restoreFocus } = useEditorCompletion(editorRef)
@@ -168,6 +174,7 @@ const extensions = computed(() => [
       :editor="editor"
       :items="bubbleToolbarItems"
       layout="bubble"
+      :options="bubbleOptions"
       :should-show="({ editor, view, state }: any) => {
         if (editor.isActive('imageUpload') || editor.isActive('image') || state.selection instanceof CellSelection) {
           return false
@@ -185,6 +192,7 @@ const extensions = computed(() => [
       :editor="editor"
       :items="getImageToolbarItems(editor)"
       layout="bubble"
+      :options="bubbleOptions"
       :should-show="({ editor, view }: any) => {
         return editor.isActive('image') && view.hasFocus()
       }"
@@ -194,6 +202,7 @@ const extensions = computed(() => [
       :editor="editor"
       :items="getTableToolbarItems(editor)"
       layout="bubble"
+      :options="bubbleOptions"
       :should-show="({ editor, view }: any) => {
         return editor.state.selection instanceof CellSelection && view.hasFocus()
       }"
@@ -212,6 +221,10 @@ const extensions = computed(() => [
     <B24EditorSuggestionMenu
       :editor="editor"
       :items="suggestionItems"
+      :b24ui="{
+        itemLeadingIcon: 'text-(--ui-color-base-1)',
+        viewport: 'max-h-[min(24rem,45dvh)]'
+      }"
     />
 
     <B24EditorDragHandle
@@ -220,6 +233,7 @@ const extensions = computed(() => [
       @node-change="onNodeChange"
     >
       <B24Button
+        aria-label="Добавить блок"
         icon="i-bx24-outline-plus-l"
         color="air-tertiary-no-accent"
 
