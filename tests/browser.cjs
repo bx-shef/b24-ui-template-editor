@@ -40,6 +40,14 @@ async function verify(browser, width, colorScheme) {
     await page.keyboard.press('Tab')
     assert.ok(await page.evaluate(() => document.activeElement !== document.body))
     const editor = page.locator('.tiptap[contenteditable=true]')
+    const taskName = 'Проверить реквизиты'
+    const task = editor.getByRole('checkbox', { name: taskName, exact: true })
+    await task.press('Space')
+    const checkedTask = editor.getByRole('checkbox', { name: taskName, exact: true, checked: true })
+    await checkedTask.waitFor()
+    await page.reload()
+    await checkedTask.waitFor()
+
     await editor.locator('p').first().evaluate(el => {
       el.closest('[contenteditable]').focus()
       const range = document.createRange()
@@ -80,13 +88,10 @@ async function verify(browser, width, colorScheme) {
     await page.getByRole('button', { name: 'Ссылка', exact: true, pressed: true }).click()
     await page.getByTitle('Удалить ссылку', { exact: true }).click()
     await addedLink.waitFor({ state: 'detached' })
-    const taskName = 'Проверить реквизиты'
-    const task = editor.getByRole('checkbox', { name: taskName, exact: true })
-    await task.press('Space')
-    const checkedTask = editor.getByRole('checkbox', { name: taskName, exact: true, checked: true })
-    await checkedTask.waitFor()
+    await address.waitFor({ state: 'hidden' })
     await page.reload()
     await checkedTask.waitFor()
+    assert.equal(await addedLink.count(), 0)
     if (width <= 390) {
       await editor.getByText('Поставьте курсор', { exact: false }).first().tap()
     } else {
