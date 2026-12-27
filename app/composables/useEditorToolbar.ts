@@ -235,14 +235,12 @@ export function useEditorToolbar<T extends EditorCustomHandlers>(_customHandlers
         editor.chain().focus().addColumnAfter().run()
       }
     }], [{
-      icon: 'i-bx24-outline-rows',
-      tooltip: { text: 'Удалить строку' },
+      label: 'Удалить строку',
       onClick: () => {
         editor.chain().focus().deleteRow().run()
       }
     }, {
-      icon: 'i-bx24-outline-columns',
-      tooltip: { text: 'Удалить столбец' },
+      label: 'Удалить столбец',
       onClick: () => {
         editor.chain().focus().deleteColumn().run()
       }

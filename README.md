@@ -1,5 +1,7 @@
 # Editor · Битрикс24 UI
 
+Шаблон на Nuxt, Битрикс24 UI и Tiptap для команд, которые готовят регламенты и протоколы. Редактор сохраняет черновик в браузере, поддерживает таблицы, изображения и списки задач. Для совместной работы подключите PartyKit.
+
 [![Editor — готовый шаблон приложения](screenshots/readme-cover.webp)](https://editor.templates.bx-shef.by/)
 
 ![Nuxt](https://img.shields.io/badge/Nuxt-TypeScript-4B3CD0) ![Node.js](https://img.shields.io/badge/Node.js-24-4B3CD0) [![MIT](https://img.shields.io/badge/license-MIT-4B3CD0)](LICENSE)

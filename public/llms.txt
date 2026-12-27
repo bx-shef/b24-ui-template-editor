@@ -5,3 +5,4 @@
 - [Открыть редактор](https://editor.templates.bx-shef.by/)
 - [Код и запуск в Docker](https://github.com/bx-shef/b24-ui-template-editor)
 - [Библиотека Bitrix24 UI](https://b24-ui.bx-shef.by/)
+- [Подробное руководство](https://editor.templates.bx-shef.by/llms-full.txt)

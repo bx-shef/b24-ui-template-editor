@@ -95,10 +95,12 @@ function handleKeyDown(event: KeyboardEvent) {
 <template>
   <B24Popover
     v-model:open="open"
-    :b24ui="{ content: 'p-0.5' }"
+    :b24ui="{ content: 'w-[min(22rem,calc(100vw-1rem))] p-0.5' }"
   >
     <B24Tooltip text="Ссылка">
       <B24Button
+        aria-label="Ссылка"
+        :aria-pressed="active"
         icon="i-bx24-outline-link"
         color="air-tertiary-no-accent"
         active-color="air-primary"
@@ -113,7 +115,10 @@ function handleKeyDown(event: KeyboardEvent) {
     <template #content>
       <B24Input
         v-model="url"
+        class="w-full"
+        :b24ui="{ base: 'min-w-0' }"
         autofocus
+        aria-label="Адрес ссылки"
         name="url"
         type="url"
 
@@ -123,6 +128,7 @@ function handleKeyDown(event: KeyboardEvent) {
         <div class="flex items-center mr-0.5">
           <B24Button
             icon="i-bx24-outline-lower-right-arrow"
+            color="air-primary"
 
             size="sm"
             :disabled="!url && !active"

@@ -1,8 +1,15 @@
 @import "tailwindcss" theme(static);
 @import "@bxshefby/b24ui-nuxt";
 
-@theme {
-  --font-sans: 'Public Sans', sans-serif;
+@font-face {
+  font-family: 'Template Inter';
+  src: url('/fonts/InterVariable.ttf') format('truetype');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+.tiptap {
+  font-family: 'Template Inter', sans-serif;
 }
 
 :root {
