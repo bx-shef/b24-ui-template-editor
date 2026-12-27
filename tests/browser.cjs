@@ -39,7 +39,7 @@ async function verify(browser, width, colorScheme) {
     }
     await page.keyboard.press('Tab')
     assert.ok(await page.evaluate(() => document.activeElement !== document.body))
-    const editor = page.locator('.tiptap[contenteditable=true]')
+    const editor = page.getByRole('textbox', { name: 'Текст документа', exact: true })
     const taskName = 'Проверить реквизиты'
     const task = editor.getByRole('checkbox', { name: taskName, exact: true })
     await task.press('Space')
@@ -127,6 +127,16 @@ async function verify(browser, width, colorScheme) {
     await editor.getByText('Новая строка протокола', { exact: false }).first().waitFor()
     assert.equal(await editor.locator('table').count(), tableCount + 1)
     await editor.locator('img[src^="/images/"]').last().waitFor()
+    await page.evaluate(() => localStorage.setItem('b24-editor:personal-draft:v1', ''))
+    await visit('/')
+    await editor.focus()
+    assert.equal((await editor.innerText()).trim(), '')
+    await page.keyboard.insertText('Проверка отмены')
+    assert.equal((await editor.innerText()).trim(), 'Проверка отмены')
+    await page.keyboard.press('Control+z')
+    assert.equal((await editor.innerText()).trim(), '')
+    await page.keyboard.press('Control+z')
+    assert.equal((await editor.innerText()).trim(), '')
     assert.deepEqual(errors, [])
     console.log('PASS', width, colorScheme)
   } finally {
