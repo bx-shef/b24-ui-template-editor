@@ -147,6 +147,7 @@ const extensions = computed(() => [
     v-slot="{ editor, handlers }"
     :model-value="collaborationEnabled ? undefined : content"
     content-type="markdown"
+    :editor-props="{ attributes: { 'aria-label': 'Текст документа' } }"
     :extensions="extensions"
     :starter-kit="collaborationEnabled ? { undoRedo: false } : undefined"
     :handlers="customHandlers"
