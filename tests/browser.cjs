@@ -127,10 +127,13 @@ async function verify(browser, width, colorScheme) {
     await editor.getByText('Новая строка протокола', { exact: false }).first().waitFor()
     assert.equal(await editor.locator('table').count(), tableCount + 1)
     await editor.locator('img[src^="/images/"]').last().waitFor()
+    await page.clock.install()
     await page.evaluate(() => localStorage.setItem('b24-editor:personal-draft:v1', ''))
     await visit('/')
     await editor.focus()
     assert.equal((await editor.innerText()).trim(), '')
+    // ProseMirror groups adjacent edits within 500 ms. Keep draft restoration out of this undo.
+    await page.clock.fastForward(501)
     await page.keyboard.insertText('Проверка отмены')
     assert.equal((await editor.innerText()).trim(), 'Проверка отмены')
     await page.keyboard.press('Control+z')
