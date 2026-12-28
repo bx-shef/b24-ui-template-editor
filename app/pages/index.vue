@@ -117,6 +117,12 @@ function onBlockShortcut(_view: unknown, event: KeyboardEvent) {
   restoreSelection = () => {
     if (!editor.isDestroyed && editor.state.doc === doc) {
       editor.view.dispatch(editor.state.tr.setSelection(selection))
+      // Only restore focus if the original selection still belongs to this document.
+      requestAnimationFrame(() => {
+        if (!editor.isDestroyed && editor.state.doc === doc && document.activeElement === document.body) {
+          editor.view.focus()
+        }
+      })
     }
   }
   editor.chain().setNodeSelection(pos).setMeta('lockDragHandle', true).run()
@@ -131,12 +137,6 @@ function closeKeyboardMenu() {
   restoreSelection = undefined
   const editor = editorRef.value?.editor
   editor?.chain().setMeta('lockDragHandle', false).run()
-  // The temporary anchor disappears with the menu. Keep an outside click's focus.
-  requestAnimationFrame(() => {
-    if (editor && !editor.isDestroyed && document.activeElement === document.body) {
-      editor.view.focus()
-    }
-  })
 }
 
 function onUpdate(value: string) {
