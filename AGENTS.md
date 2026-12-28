@@ -1,3 +1,5 @@
+[Карта проекта](docs/project-map.md)
+
 # Работа с Editor
 
 Репозиторий содержит редактор TipTap с таблицами, вложениями и совместными комнатами. Оригинал и фиксированная ревизия доступны в [Nuxt UI](https://github.com/nuxt-ui-templates/editor/tree/9289d6d8888cc2734b95875f5609f35eb4a389f2).
