@@ -40,6 +40,19 @@ async function verify(browser, width, colorScheme) {
     await page.keyboard.press('Tab')
     assert.ok(await page.evaluate(() => document.activeElement !== document.body))
     const editor = page.getByRole('textbox', { name: 'Текст документа', exact: true })
+    if (width === 1440) {
+      const actions = page.getByRole('button', { name: 'Действия с блоком', exact: true })
+      for (const [selector, key] of [['h1', 'Enter'], ['p', 'Space']]) {
+        await editor.locator(':scope > ' + selector).first().hover()
+        await actions.press(key)
+        const duplicate = page.getByRole('menuitem', { name: 'Дублировать' })
+        await duplicate.waitFor()
+        await page.keyboard.press('Escape')
+        await duplicate.waitFor({ state: 'hidden' })
+        await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Действия с блоком')
+      }
+    }
+
     const taskName = 'Проверить реквизиты'
     const task = editor.getByRole('checkbox', { name: taskName, exact: true })
     await task.press('Space')

@@ -259,12 +259,12 @@ const extensions = computed(() => [
       >
         <B24Button
           color="air-tertiary-no-accent"
-
-
           size="sm"
           icon="i-bx24-outline-drag-l"
+          aria-label="Действия с блоком"
           :active="open"
           :class="b24ui.handle()"
+          @keydown.capture.enter.space.down="!open && onClick()"
         />
       </B24DropdownMenu>
     </B24EditorDragHandle>
