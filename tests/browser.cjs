@@ -41,12 +41,26 @@ async function verify(browser, width, colorScheme) {
     assert.ok(await page.evaluate(() => document.activeElement !== document.body))
     const editor = page.getByRole('textbox', { name: 'Текст документа', exact: true })
     if (width === 1440) {
+      const heading = editor.locator(':scope > h1').first()
+      const original = await heading.innerText()
+      await editor.press('Control+Home')
+      await page.keyboard.press('Shift+F10')
+      await page.getByRole('menuitem', { name: 'Дублировать' }).waitFor()
+      await page.keyboard.press('Escape')
+      await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Текст документа')
+
+      await page.keyboard.insertText('X')
+      assert.equal(await heading.innerText(), 'X' + original)
+      await page.keyboard.press('Control+z')
+      assert.equal(await heading.innerText(), original)
+
       const actions = page.getByRole('button', { name: 'Действия с блоком', exact: true })
       for (const [selector, key] of [['h1', 'Enter'], ['p', 'Space']]) {
         await editor.locator(':scope > ' + selector).first().hover()
         await actions.press(key)
         const duplicate = page.getByRole('menuitem', { name: 'Дублировать' })
         await duplicate.waitFor()
+        await page.getByRole('menu').getByText(selector === 'h1' ? 'Heading' : 'Paragraph', { exact: true }).waitFor()
         await page.keyboard.press('Escape')
         await duplicate.waitFor({ state: 'hidden' })
         await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Действия с блоком')

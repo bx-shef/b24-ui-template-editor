@@ -96,7 +96,46 @@ watch(() => editorRef.value?.editor, editor => {
   if (collaborationEnabled && editor) initializeDocument(editor, content.value)
 }, { flush: 'post' })
 
+// TipTap hides the drag handle until mouse movement. Anchor keyboard actions
+// at the caret instead, without depending on the last hovered block.
+const keyboardAnchor = shallowRef<{ left: string, top: string }>()
+let restoreSelection: (() => void) | undefined
+
+function onBlockShortcut(_view: unknown, event: KeyboardEvent) {
+  if (event.key !== 'ContextMenu' && !(event.shiftKey && event.key === 'F10')) return false
+  const editor = editorRef.value?.editor
+  if (!editor || event.isComposing) return false
+
+  const { $from } = editor.state.selection
+  const pos = $from.depth ? $from.before(1) : $from.pos
+  const node = editor.state.doc.nodeAt(pos)
+  if (!node) return false
+
+  const { left, bottom } = editor.view.coordsAtPos($from.pos)
+  onNodeChange({ node: node.toJSON(), pos })
+  const { selection, doc } = editor.state
+  restoreSelection = () => {
+    if (!editor.isDestroyed && editor.state.doc === doc) {
+      editor.view.dispatch(editor.state.tr.setSelection(selection))
+    }
+  }
+  editor.chain().setNodeSelection(pos).setMeta('lockDragHandle', true).run()
+  keyboardAnchor.value = { left: left + 'px', top: bottom + 'px' }
+  return true
+}
+
+function closeKeyboardMenu() {
+  if (!keyboardAnchor.value) return
+  keyboardAnchor.value = undefined
+  restoreSelection?.()
+  restoreSelection = undefined
+  const editor = editorRef.value?.editor
+  editor?.chain().setMeta('lockDragHandle', false).run()
+}
+
 function onUpdate(value: string) {
+  // Block actions target an offset. Invalidate it if a collaborator edits the document.
+  closeKeyboardMenu()
   if (!collaborationEnabled) {
     content.value = value
     if (!draftReady.value || room.value) return
@@ -148,7 +187,7 @@ const extensions = computed(() => [
     v-slot="{ editor, handlers }"
     :model-value="collaborationEnabled ? undefined : content"
     content-type="markdown"
-    :editor-props="{ attributes: { 'aria-label': 'Текст документа' } }"
+    :editor-props="{ attributes: { 'aria-label': 'Текст документа', 'aria-keyshortcuts': 'Shift+F10' }, handleKeyDown: onBlockShortcut }"
     :extensions="extensions"
     :starter-kit="collaborationEnabled ? { undoRedo: false } : undefined"
     :handlers="customHandlers"
@@ -228,6 +267,19 @@ const extensions = computed(() => [
         viewport: 'max-h-[min(24rem,45dvh)]'
       }"
     />
+
+    <div class="contents">
+      <B24DropdownMenu
+        v-if="keyboardAnchor"
+        default-open
+        :modal="false"
+        :items="getDragHandleItems(editor)"
+        :content="{ align: 'start', onEscapeKeyDown: () => editor.commands.focus() }"
+        @update:open="!$event && closeKeyboardMenu()"
+      >
+        <button type="button" tabindex="-1" class="fixed size-px" :style="keyboardAnchor" aria-label="Действия с текущим блоком" />
+      </B24DropdownMenu>
+    </div>
 
     <B24EditorDragHandle
       v-slot="{ b24ui, onClick }"
