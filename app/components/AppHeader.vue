@@ -4,6 +4,8 @@ const token = useState('editor-token', () => '')
 </script>
 <template>
   <B24Header
+    role="region"
+    aria-label="Панель редактора"
     :toggle="false"
     :b24ui="{
       root: 'max-sm:h-auto',
