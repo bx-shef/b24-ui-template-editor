@@ -158,8 +158,8 @@ const extensions = computed(() => [
   CodeBlockShiki.configure({
     defaultTheme: 'material-theme',
     themes: {
-      light: 'material-theme-lighter',
-      dark: 'material-theme-palenight'
+      light: 'github-light-high-contrast',
+      dark: 'github-dark-high-contrast'
     }
   }),
   Completion,

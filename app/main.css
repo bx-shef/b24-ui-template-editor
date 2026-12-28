@@ -51,3 +51,6 @@ html.dark .tiptap .shiki span {
   user-select: none;
   white-space: nowrap;
 }
+
+.tiptap a { color: #0756ae; text-decoration: underline; }
+.dark .tiptap a { color: #94c8ff; }
