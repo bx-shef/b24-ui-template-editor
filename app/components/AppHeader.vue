@@ -4,7 +4,7 @@ const token = useState('editor-token', () => '')
 </script>
 <template>
   <B24Header
-    role="region"
+    as="section"
     aria-label="Панель редактора"
     :toggle="false"
     :b24ui="{

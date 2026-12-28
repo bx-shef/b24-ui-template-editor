@@ -28,7 +28,7 @@ async function verify(browser, width, colorScheme) {
     assert.equal(await page.locator('html').getAttribute('lang'), 'ru')
     assert.ok(await page.title())
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1))
-    const header = page.locator('header')
+    const header = page.getByRole('region', { name: 'Панель редактора', exact: true })
     for (const name of ['Добавить', 'Исходный код на GitHub', /Переключить.*тему/]) {
       const control = header.getByRole(name === 'Исходный код на GitHub' ? 'link' : 'button', { name })
       assert.ok(await control.evaluate(element => {
@@ -100,7 +100,7 @@ async function verify(browser, width, colorScheme) {
       const button = page.getByRole('button', { name, exact: true }).last()
       await page.waitForFunction(el => {
         const box = el.getBoundingClientRect()
-        return box.top >= document.querySelector('header').getBoundingClientRect().bottom
+        return box.top >= document.querySelector('section[aria-label="Панель редактора"]').getBoundingClientRect().bottom
           && box.bottom <= innerHeight && box.left >= 0 && box.right <= innerWidth
           && el.contains(document.elementFromPoint(box.left + box.width / 2, box.top + 2))
       }, await button.elementHandle())
