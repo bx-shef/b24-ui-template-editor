@@ -10,8 +10,8 @@ useColorMode()
 
 <template>
   <B24App :locale="ru">
-    <main>
-      <h1 v-if="!route.query.room" class="sr-only">Редактор документов</h1>
+    <main class="editor-page">
+      <h1 v-if="route.path === '/' && !route.query.room" class="editor-fallback-title sr-only">Редактор документов</h1>
       <NuxtPage :page-key="route.fullPath" />
     </main>
   </B24App>

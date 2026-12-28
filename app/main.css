@@ -54,3 +54,6 @@ html.dark .tiptap .shiki span {
 
 .tiptap a { color: #0756ae; text-decoration: underline; }
 .dark .tiptap a { color: #94c8ff; }
+
+/* Скрываем запасной заголовок, когда первый уровень уже есть в документе. */
+.editor-page:has(.tiptap h1) > .editor-fallback-title { display: none; }
