@@ -54,6 +54,13 @@ async function verify(browser, width, colorScheme) {
       await page.keyboard.press('Control+z')
       assert.equal(await heading.innerText(), original)
 
+      await page.keyboard.press('Shift+F10')
+      const copy = page.getByRole('menuitem', { name: 'Скопировать', exact: true })
+      await copy.press('Enter')
+      await copy.waitFor({ state: 'hidden' })
+      await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Текст документа')
+      assert.equal(await page.evaluate(() => navigator.clipboard.readText()), original)
+
       const actions = page.getByRole('button', { name: 'Действия с блоком', exact: true })
       for (const [selector, key] of [['h1', 'Enter'], ['p', 'Space']]) {
         await editor.locator(':scope > ' + selector).first().hover()

@@ -131,6 +131,12 @@ function closeKeyboardMenu() {
   restoreSelection = undefined
   const editor = editorRef.value?.editor
   editor?.chain().setMeta('lockDragHandle', false).run()
+  // The temporary anchor disappears with the menu. Keep an outside click's focus.
+  requestAnimationFrame(() => {
+    if (editor && !editor.isDestroyed && document.activeElement === document.body) {
+      editor.view.focus()
+    }
+  })
 }
 
 function onUpdate(value: string) {
