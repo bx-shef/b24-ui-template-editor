@@ -1,4 +1,4 @@
-# Редактор документов · Битрикс24 UI
+# Редактор документов · Bitrix24 UI
 
 Открыть редактор https://editor.templates.bx-shef.by/
 Исходный код https://github.com/bx-shef/b24-ui-template-editor
