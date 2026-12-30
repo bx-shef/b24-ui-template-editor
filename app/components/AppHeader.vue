@@ -4,6 +4,8 @@ const token = useState('editor-token', () => '')
 </script>
 <template>
   <B24Header
+    as="section"
+    aria-label="Панель редактора"
     :toggle="false"
     :b24ui="{
       root: 'max-sm:h-auto',
@@ -18,7 +20,7 @@ const token = useState('editor-token', () => '')
         to="/"
         class="focus-visible:outline-3 outline-primary/25 rounded-md p-1 -ms-1"
       >
-        <strong class="whitespace-nowrap"><span class="sm:hidden">Б24 UI</span><span class="hidden sm:inline">Битрикс24 UI</span></strong>
+        <strong class="whitespace-nowrap"><span class="sm:hidden">Б24 UI</span><span class="hidden sm:inline">Bitrix24 UI</span></strong>
       </NuxtLink>
 
       <TemplateMenu />

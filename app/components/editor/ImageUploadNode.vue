@@ -45,7 +45,7 @@ async function onFileChange(file?: File | File[] | null) {
       :description="error || 'PNG, JPEG, WebP или GIF, до 2 МБ'"
       :preview="false"
       class="min-h-48"
-      :b24ui="{ description: error ? 'text-error' : '' }"
+      :b24ui="{ label: 'text-(--ui-color-base-1)', description: error ? 'text-error' : '' }"
       @update:model-value="onFileChange"
     >
       <template #leading>

@@ -83,4 +83,4 @@
 
 ---
 
-[Документация Битрикс24 UI](https://b24-ui.bx-shef.by/)
+[Документация Bitrix24 UI](https://b24-ui.bx-shef.by/)

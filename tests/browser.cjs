@@ -28,7 +28,7 @@ async function verify(browser, width, colorScheme) {
     assert.equal(await page.locator('html').getAttribute('lang'), 'ru')
     assert.ok(await page.title())
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1))
-    const header = page.locator('header')
+    const header = page.getByRole('region', { name: 'Панель редактора', exact: true })
     for (const name of ['Добавить', 'Исходный код на GitHub', /Переключить.*тему/]) {
       const control = header.getByRole(name === 'Исходный код на GitHub' ? 'link' : 'button', { name })
       assert.ok(await control.evaluate(element => {
@@ -40,6 +40,45 @@ async function verify(browser, width, colorScheme) {
     await page.keyboard.press('Tab')
     assert.ok(await page.evaluate(() => document.activeElement !== document.body))
     const editor = page.getByRole('textbox', { name: 'Текст документа', exact: true })
+    if (width === 1440) {
+      const heading = editor.locator(':scope > h1').first()
+      const original = await heading.innerText()
+      await editor.press('Control+Home')
+      await page.keyboard.press('Shift+F10')
+      await page.getByRole('menuitem', { name: 'Дублировать' }).waitFor()
+      await page.keyboard.press('Escape')
+      await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Текст документа')
+
+      await page.keyboard.insertText('X')
+      assert.equal(await heading.innerText(), 'X' + original)
+      await page.keyboard.press('Control+z')
+      assert.equal(await heading.innerText(), original)
+
+      await editor.press('Control+End')
+      await page.keyboard.press('Enter')
+      await page.keyboard.insertText('Проверка копирования')
+      await page.keyboard.press('Shift+F10')
+      const copy = page.getByRole('menuitem', { name: 'Скопировать', exact: true })
+      await copy.press('Enter')
+      await copy.waitFor({ state: 'hidden' })
+      await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Текст документа')
+      assert.equal(await page.evaluate(() => navigator.clipboard.readText()), 'Проверка копирования')
+      await page.keyboard.press('Control+z')
+      await editor.press('Control+Home')
+
+      const actions = page.getByRole('button', { name: 'Действия с блоком', exact: true })
+      for (const [selector, key] of [['h1', 'Enter'], ['p', 'Space']]) {
+        await editor.locator(':scope > ' + selector).first().hover()
+        await actions.press(key)
+        const duplicate = page.getByRole('menuitem', { name: 'Дублировать' })
+        await duplicate.waitFor()
+        await page.getByRole('menu').getByText(selector === 'h1' ? 'Heading' : 'Paragraph', { exact: true }).waitFor()
+        await page.keyboard.press('Escape')
+        await duplicate.waitFor({ state: 'hidden' })
+        await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Действия с блоком')
+      }
+    }
+
     const taskName = 'Проверить реквизиты'
     const task = editor.getByRole('checkbox', { name: taskName, exact: true })
     await task.press('Space')
@@ -61,7 +100,7 @@ async function verify(browser, width, colorScheme) {
       const button = page.getByRole('button', { name, exact: true }).last()
       await page.waitForFunction(el => {
         const box = el.getBoundingClientRect()
-        return box.top >= document.querySelector('header').getBoundingClientRect().bottom
+        return box.top >= document.querySelector('section[aria-label="Панель редактора"]').getBoundingClientRect().bottom
           && box.bottom <= innerHeight && box.left >= 0 && box.right <= innerWidth
           && el.contains(document.elementFromPoint(box.left + box.width / 2, box.top + 2))
       }, await button.elementHandle())
