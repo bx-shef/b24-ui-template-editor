@@ -2,6 +2,8 @@
 
 # Editor · Bitrix24 UI
 
+[![Поддерживается деплой в Битрикс24 Вайбкод](https://img.shields.io/badge/%D0%91%D0%B8%D1%82%D1%80%D0%B8%D0%BA%D1%8124-%D0%92%D0%B0%D0%B9%D0%B1%D0%BA%D0%BE%D0%B4-147D93)](docs/VIBECODE.md#github-actions)
+
 Шаблон на Nuxt, Bitrix24 UI и Tiptap для команд, которые готовят регламенты и протоколы. Редактор сохраняет черновик в браузере, поддерживает таблицы, изображения и списки задач. Для совместной работы подключите PartyKit.
 
 [![Editor — готовый шаблон приложения](screenshots/readme-cover.webp)](https://editor.templates.bx-shef.by/)
@@ -82,25 +84,10 @@ docker run --rm -p 3000:3000 --env-file editor.env \
 
 Загрузки ограничены 30 на посетителя и 300 на стенд за час. Счётчик действует на один серверный процесс и сбрасывается при перезапуске. При превышении API возвращает HTTP 429 с Retry-After.
 
-## Деплой в Битрикс24 Вайбкод
+## Развёртывание
 
-Для шаблона `editor` используйте профиль `catalog`. Добавьте его в корневой `vibecode.json`, сохранив другие профили, и закоммитьте файл. GitHub Action читает конфигурацию из HEAD.
+### Битрикс24 Вайбкод
 
-```json
-{
-  "catalog": {
-    "runtime": "node24",
-    "directory": ".output",
-    "start": "node server/index.mjs",
-    "healthPath": "/"
-  }
-}
-```
-
-На Linux с Node.js 24 выполните `npm ci` и `npm run build`. В корень архива попадает содержимое `.output`. Из корня архива сервер запускается командой `node server/index.mjs` на порту 3000.
-
-[Скопируйте workflow из Starter](https://github.com/bx-shef/b24-ui-template-starter/blob/343b5c5d4dae949ec00beeef75dd35ca901beb8b/docs/VIBECODE.md#пример-workflow-для-каталога). Сначала проверьте упаковку с выключенным `deploy`. Для отправки в приватное приложение Galaxy укажите VIBE_SERVER_ID и передайте VIBE_API_KEY и полный VIBE_ENV_JSON только защищённому шагу публикации. При обновлении укажите версию снимка в `base`.
-
-После публикации проверьте `/`. Введите строку и обновите страницу. Проверьте сохранение черновика. Для совместного редактирования требуется отдельная настройка PartyKit.
-
-[Быстрый старт](https://vibecode.bitrix24.tech/docs/quickstart) · [Deploy API](https://vibecode.bitrix24.tech/docs/infra/deploy/deploy) · [Секреты приложения](https://vibecode.bitrix24.tech/docs/applications/app-secrets)
+1. [Настройте доступ к серверу](docs/VIBECODE.md#github-actions) один раз.
+2. В GitHub откройте **Actions → Вайбкод → Run workflow** и выберите `main`.
+3. После успешного запуска откройте приложение в кабинете Вайбкода.
